@@ -41,8 +41,8 @@ export const EXAMPLE_CHECKIN: {
     {
       id: "ex-olhos",
       zone: "olhos",
-      x: 0.64,
-      y: 0.385,
+      x: 0.39,
+      y: 0.433,
       title: "Pausa para os olhos",
       observation: "Região delicada, que gosta de toques leves e de descanso.",
       tip: "Feche os olhos e apoie uma compressa fria por dois minutos.",
@@ -55,8 +55,8 @@ export const EXAMPLE_CHECKIN: {
     {
       id: "ex-bochechas",
       zone: "bochechas",
-      x: 0.33,
-      y: 0.5,
+      x: 0.63,
+      y: 0.516,
       title: "Hidratação leve",
       observation: "Área ampla, boa para aplicar o hidratante com calma.",
       tip: "Aplique uma camada fina de hidratante com movimentos para cima.",

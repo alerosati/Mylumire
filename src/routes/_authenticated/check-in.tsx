@@ -74,26 +74,36 @@ function CheckIn() {
         <h1 className="text-xl font-semibold">{t("checkin.title")}</h1>
       </header>
 
-      <figure className="relative mt-3 aspect-[3/4] w-full overflow-hidden rounded-[2rem] bg-secondary shadow-soft">
+      <figure className="relative mt-3 [container-type:inline-size] aspect-[3/4] w-full overflow-hidden rounded-[2rem] bg-secondary shadow-soft">
         <img src={portrait.url} alt={t("checkin.portraitAlt")} width={900} height={1200} fetchPriority="high" className="size-full object-cover" />
         <figcaption className="absolute left-3 top-3 rounded-full bg-scrim px-3 py-1.5 text-xs font-semibold text-on-photo backdrop-blur-sm">
           {t("checkin.exampleLabel")}
         </figcaption>
+        <svg viewBox="0 0 300 400" aria-hidden="true" className="pointer-events-none absolute inset-0 size-full" fill="none" stroke="white" strokeLinecap="round">
+          <path opacity=".85" strokeWidth="1.2" d="M59 100V78Q59 67 70 67H92 M208 67H230Q241 67 241 78V100 M59 242V264Q59 275 70 275H92 M208 275H230Q241 275 241 264V242" />
+          <path opacity=".49" d="M150 79C106 79 81 112 83 162C85 215 121 263 150 263S215 215 217 162C219 112 194 79 150 79Z M150 144V204 M130 199Q150 192 170 199" />
+        </svg>
         {EXAMPLE_CHECKIN.hotspots.map((h) => {
           const pos = projectPoint(h, { imageAspect: EXAMPLE_IMAGE_ASPECT, boxAspect: 3 / 4 });
           if (!pos.visible) return null;
+          const left = pos.left < 50;
+          const label = t(h.zone === "olhos" ? "pin.eyes" : h.zone === "bochechas" ? "pin.cheek" : "pin.forehead");
           return (
             <button
               key={h.id}
               type="button"
-              aria-label={`${ZONE_LABELS[h.zone]}: ${h.title}`}
+              aria-label={label + " – " + h.title}
+              aria-haspopup="dialog"
               onClick={() => { setActive(h); setShowSteps(false); }}
-              className="absolute flex size-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full"
-              style={{ left: `${pos.left}%`, top: `${pos.top}%` }}
+              className="glass-pin"
+              data-side={left ? "left" : "right"}
+              style={{ top: pos.top + "%", [left ? "right" : "left"]: "calc(" + (left ? 100 - pos.left : pos.left) + "% - 11px)" }}
             >
-              <span className="pulse-dot flex size-7 items-center justify-center rounded-full bg-on-photo/40 backdrop-blur-sm">
-                <span className="size-3 rounded-full bg-on-photo" />
+              <span className="pulse-dot grid size-[22px] shrink-0 place-items-center rounded-full border border-white/60 bg-white/35 shadow-md">
+                <span className="size-2.5 rounded-full bg-white" />
               </span>
+              <span className="pin-line" />
+              <span className="pin-label">{label}</span>
             </button>
           );
         })}
@@ -140,7 +150,7 @@ function CheckIn() {
       </div>
 
       <Drawer open={active !== null} onOpenChange={(o) => { if (!o) setActive(null); }}>
-        <DrawerContent className="mx-auto max-w-md rounded-t-3xl bg-card">
+        <DrawerContent className="mx-auto max-h-[82dvh] max-w-md overflow-y-auto rounded-t-3xl border-white/70 bg-card/90 backdrop-blur-xl">
           {active ? (
             <div className="px-5 pb-8" style={{ paddingBottom: "calc(2rem + env(safe-area-inset-bottom))" }}>
               <DrawerHeader className="px-0 text-left">

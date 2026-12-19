@@ -317,3 +317,37 @@
     inset: auto -45% -60% auto;
   }
 }
+
+.glass-pin {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  transform: translateY(-50%);
+  border-radius: 2rem;
+  cursor: pointer;
+}
+.glass-pin[data-side="left"] { flex-direction: row-reverse; }
+.pin-line {
+  width: 3.4cqw;
+  height: 1px;
+  background: #ffffffde;
+}
+.pin-label {
+  max-width: calc(32cqw - 11px);
+  padding: 0.52em 0.7em;
+  border-radius: 1.5rem;
+  border: 1px solid #ffffff85;
+  background: #fffaf0aa;
+  backdrop-filter: blur(12px) saturate(80%);
+  box-shadow: inset 0 1px 1px #ffffff70, 0 3px 10px #251b1326;
+  color: #232b27;
+  font-size: clamp(12px, 3.45cqw, 14px);
+  line-height: 1.15;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.glass-pin:hover .pin-label, .glass-pin:focus-visible .pin-label {
+  background: #fffaf0ec;
+}
+.glass-pin:focus-visible { outline: 2px solid white; }
