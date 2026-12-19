@@ -148,13 +148,13 @@ function AuthPage() {
       nav={false}
       className="auth-page grid min-h-dvh max-w-none place-items-center px-4 py-6"
     >
-      <div className="auth-shell grid w-full max-w-md items-center gap-5 md:max-w-4xl md:grid-cols-2 md:gap-0">
+      <div className="auth-shell grid w-full max-w-md items-center gap-8 md:max-w-4xl md:grid-cols-2 md:gap-0">
         <header className="auth-art relative isolate flex flex-col items-center justify-center overflow-hidden px-5 text-center md:self-stretch">
-          <Logo className="w-32 shadow-none mix-blend-multiply md:w-52" priority />
-          <h1 className="mt-4 max-w-xs text-2xl font-semibold tracking-tight md:mt-8 md:text-4xl">
+          <Logo className="w-40 md:w-56" priority />
+          <h1 className="mt-7 max-w-xs text-2xl font-semibold leading-tight text-balance md:mt-10 md:text-4xl">
             {t("auth.welcome")}
           </h1>
-          <p className="mt-2 max-w-64 text-sm leading-relaxed text-muted-foreground md:text-base">
+          <p className="mt-3 max-w-64 text-base leading-relaxed text-balance text-muted-foreground md:text-base">
             {t("auth.tagline")}
           </p>
         </header>
@@ -217,7 +217,7 @@ function AuthPage() {
                 {t("auth.google")}
               </button>
               {googleEnabled === false && (
-                <p className="mt-2 text-center text-xs text-muted-foreground" role="status">
+                <p className="mt-3 text-center text-sm leading-relaxed text-muted-foreground" role="status">
                   {t("auth.googlePending")}
                 </p>
               )}
@@ -243,7 +243,7 @@ function AuthPage() {
                 </TabsList>
 
                 <TabsContent value="signin">
-                  <form onSubmit={signIn} className="mt-3 space-y-4" noValidate>
+                  <form onSubmit={signIn} className="mt-6 space-y-5" noValidate>
                     {emailField("signin-email")}
                     <div className="space-y-2">
                       <Label htmlFor="signin-password">{t("auth.password")}</Label>
@@ -283,7 +283,7 @@ function AuthPage() {
                 </TabsContent>
 
                 <TabsContent value="signup">
-                  <form onSubmit={signUp} className="mt-3 space-y-4" noValidate>
+                  <form onSubmit={signUp} className="mt-6 space-y-5" noValidate>
                     <div className="space-y-2">
                       <Label htmlFor="signup-name">{t("auth.name")}</Label>
                       <Input
