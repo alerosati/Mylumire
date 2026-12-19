@@ -146,10 +146,10 @@ function AuthPage() {
   return (
     <Screen
       nav={false}
-      className="auth-page grid min-h-dvh max-w-none place-items-center px-4 py-6"
+      className="auth-page isolate grid min-h-dvh max-w-none place-items-center px-4 py-6"
     >
       <div className="auth-shell grid w-full max-w-md items-center gap-8 md:max-w-4xl md:grid-cols-2 md:gap-0">
-        <header className="auth-art relative isolate flex flex-col items-center justify-center overflow-hidden px-5 text-center md:self-stretch">
+        <header className="auth-art relative md:isolate flex flex-col items-center justify-center overflow-hidden px-5 text-center md:self-stretch">
           <Logo className="w-40 md:w-56" priority />
           <h1 className="mt-7 max-w-xs text-2xl font-semibold leading-tight text-balance md:mt-10 md:text-4xl">
             {t("auth.welcome")}

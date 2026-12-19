@@ -281,8 +281,8 @@
 
 .auth-page {
   background:
-    radial-gradient(ellipse at 10% 5%, #e3ede6, transparent 55%),
-    radial-gradient(ellipse at 95% 95%, #f4e8d9, transparent 48%),
+    radial-gradient(ellipse at 12% 4%, #c6ded2, transparent 63%),
+    radial-gradient(ellipse at 95% 95%, #ecd9be, transparent 54%),
     var(--background);
 }
 
@@ -295,7 +295,7 @@
   }
   .auth-art {
     min-height: 32rem;
-    background: radial-gradient(ellipse at 50% 35%, #faf8f4, #e3ede6 70%, #cfdfd5);
+    background: radial-gradient(ellipse at 50% 35%, #faf8f4, #d6e7dc 70%, #b9d3c5);
   }
   .auth-art::before, .auth-art::after {
     content: "";
