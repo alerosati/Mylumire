@@ -13,8 +13,8 @@ const requestSchema = z.object({
   image_base64: z.string().min(100).max(Math.ceil((MAX_IMAGE_BYTES * 4) / 3) + 4),
   mime_type: z.enum(["image/webp", "image/jpeg"]),
   locale: z.enum(["pt-BR", "pt-PT", "en", "es-ES", "es-419"]),
-  focus: z.enum(["pele", "sobrancelhas_cilios", "cabelo", "rotina_completa"]).nullable(),
-  skin_type: z.enum(["seca", "oleosa", "mista", "normal", "sensivel", "nao_sei"]).nullable(),
+  focus: z.enum(["pele", "sobrancelhas_cilios", "cabelo", "rotina_completa"]).or(z.enum(["pele", "sobrancelhas_cilios", "cabelo", "rotina_completa"]).array().max(6)).nullable(),
+  skin_type: z.enum(["seca", "oleosa", "mista", "normal", "sensivel", "nao_sei"]).or(z.enum(["seca", "oleosa", "mista", "normal", "sensivel", "nao_sei"]).array().max(6)).nullable(),
   tone: z.enum(["bem_humorado", "direto", "acolhedor"]).nullable(),
   style_intent: z.string().max(200),
 });

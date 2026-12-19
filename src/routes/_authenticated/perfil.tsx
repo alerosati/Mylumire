@@ -1,3 +1,4 @@
+import { Preferences } from "@/components/app/Preferences";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Screen, SoftCard } from "@/components/app/Screen";
@@ -11,7 +12,7 @@ import { useApp } from "@/hooks/use-app";
 import { integrations } from "@/lib/config";
 import { pageHead } from "@/lib/head";
 import { LOCALES, LOCALE_NAMES, isLocale, type MessageKey } from "@/lib/i18n";
-import { FOCUS_OPTIONS, SKIN_OPTIONS, TONE_OPTIONS, type Focus, type SkinType, type Tone } from "@/lib/store";
+import { TONE_OPTIONS, type Tone } from "@/lib/store";
 
 export const Route = createFileRoute("/_authenticated/perfil")({
   head: () => pageHead("Perfil", "Edite suas preferências, a voz, o idioma e saia da sua conta Mylumire."),
@@ -50,24 +51,7 @@ function Perfil() {
           <Label htmlFor="p-intent">{t("profile.intent")}</Label>
           <Textarea id="p-intent" rows={2} maxLength={200} value={prefs.intent} onChange={(e) => updatePrefs({ intent: e.target.value })} />
         </div>
-        <div className="space-y-2">
-          <Label htmlFor="p-focus">{t("profile.focus")}</Label>
-          <Select value={prefs.focus ?? ""} onValueChange={(v) => updatePrefs({ focus: v as Focus })}>
-            <SelectTrigger id="p-focus" className="h-12"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {FOCUS_OPTIONS.map((o) => <SelectItem key={o} value={o} className="min-h-11">{t(`focus.${o}`)}</SelectItem>)}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="p-skin">{t("profile.skin")}</Label>
-          <Select value={prefs.skinType ?? ""} onValueChange={(v) => updatePrefs({ skinType: v as SkinType })}>
-            <SelectTrigger id="p-skin" className="h-12"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {SKIN_OPTIONS.map((o) => <SelectItem key={o} value={o} className="min-h-11">{t(`skin.${o}`)}</SelectItem>)}
-            </SelectContent>
-          </Select>
-        </div>
+        <Preferences focus={prefs.focus} skin={prefs.skinType} setFocus={focus => updatePrefs({focus})} setSkin={skinType => updatePrefs({skinType})} />
         <div className="space-y-2">
           <Label htmlFor="p-tone">{t("profile.tone")}</Label>
           <Select value={prefs.tone ?? ""} onValueChange={(v) => updatePrefs({ tone: v as Tone })}>

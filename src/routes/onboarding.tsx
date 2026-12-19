@@ -12,38 +12,23 @@ import { Textarea } from "@/components/ui/textarea";
 import { useApp } from "@/hooks/use-app";
 import { pageHead } from "@/lib/head";
 import type { MessageKey } from "@/lib/i18n";
-import { FOCUS_OPTIONS, SKIN_OPTIONS, TONE_OPTIONS, type Focus, type SkinType, type Tone } from "@/lib/store";
-import { cn } from "@/lib/utils";
+import { toggleOption, TONE_OPTIONS, type Focus, type SkinType, type Tone } from "@/lib/store";
+import { Choice, Preferences } from "@/components/app/Preferences";
 
 export const Route = createFileRoute("/onboarding")({
   head: () => pageHead("Primeiros passos", "Configure o seu espelho de autocuidado Mylumire em menos de um minuto."),
   component: Onboarding,
 });
 
-function Choice({ selected, onSelect, children }: { selected: boolean; onSelect: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={selected}
-      onClick={onSelect}
-      className={cn(
-        "min-h-12 rounded-2xl border px-4 py-2 text-left text-sm font-medium transition-colors",
-        selected ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground",
-      )}
-    >
-      {children}
-    </button>
-  );
-}
-
 function Onboarding() {
   const { ready, session, data, t, updatePrefs } = useApp();
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const [consent, setConsent] = useState(false);
+  const [goals, setGoals] = useState<MessageKey[]>([]);
   const [intent, setIntent] = useState("");
-  const [focus, setFocus] = useState<Focus | null>(null);
-  const [skin, setSkin] = useState<SkinType | null>(null);
+  const [focus, setFocus] = useState<Focus[]>([]);
+  const [skin, setSkin] = useState<SkinType[]>([]);
   const [tone, setTone] = useState<Tone | null>(null);
 
   useEffect(() => {
@@ -55,13 +40,14 @@ function Onboarding() {
   if (!ready || !session || data.prefs.onboarded) return <Splash />;
 
   const suggestions: MessageKey[] = ["onb.intentFresh", "onb.intentEvent", "onb.intentWork"];
-  const canContinue = step === 1 || step === 2 || (step === 3 && focus !== null && skin !== null) || (step === 4 && tone !== null);
+  const fullIntent = [intent.trim(), ...goals.map(k => t(k))].filter(Boolean).join(" · ");
+  const canContinue = step === 1 || (step === 2 && fullIntent.length <= 200) || (step === 3 && focus.length > 0 && skin.length > 0) || (step === 4 && tone !== null);
 
   const finish = () => {
     updatePrefs({
       onboarded: true,
       cameraConsentAt: consent ? new Date().toISOString() : null,
-      intent: intent.trim().slice(0, 200),
+      intent: fullIntent,
       focus,
       skinType: skin,
       tone,
@@ -105,9 +91,10 @@ function Onboarding() {
             <p className="text-muted-foreground">{t("onb.intentText")}</p>
             <Label htmlFor="intent" className="sr-only">{t("onb.intentTitle")}</Label>
             <Textarea id="intent" rows={3} maxLength={200} value={intent} onChange={(e) => setIntent(e.target.value)} placeholder={t("onb.intentPlaceholder")} className="rounded-2xl bg-card text-base" />
+            <p aria-live="polite" className={fullIntent.length > 200 ? "text-destructive" : "text-muted-foreground"}>{fullIntent.length} / 200</p>
             <div className="flex flex-wrap gap-2">
               {suggestions.map((key) => (
-                <Choice key={key} selected={intent === t(key)} onSelect={() => setIntent(t(key))}>{t(key)}</Choice>
+                <Choice key={key} selected={goals.includes(key)} onSelect={() => setGoals(toggleOption(goals, key))}>{t(key)}</Choice>
               ))}
             </div>
           </div>
@@ -115,22 +102,7 @@ function Onboarding() {
 
         {step === 3 ? (
           <div className="space-y-6">
-            <fieldset>
-              <legend className="font-display text-xl font-semibold">{t("onb.focusTitle")}</legend>
-              <div className="mt-3 grid grid-cols-2 gap-2">
-                {FOCUS_OPTIONS.map((f) => (
-                  <Choice key={f} selected={focus === f} onSelect={() => setFocus(f)}>{t(`focus.${f}`)}</Choice>
-                ))}
-              </div>
-            </fieldset>
-            <fieldset>
-              <legend className="font-display text-xl font-semibold">{t("onb.skinTitle")}</legend>
-              <div className="mt-3 grid grid-cols-2 gap-2">
-                {SKIN_OPTIONS.map((s) => (
-                  <Choice key={s} selected={skin === s} onSelect={() => setSkin(s)}>{t(`skin.${s}`)}</Choice>
-                ))}
-              </div>
-            </fieldset>
+<Preferences focus={focus} skin={skin} setFocus={setFocus} setSkin={setSkin} />
           </div>
         ) : null}
 

@@ -15,8 +15,8 @@ export type Prefs = {
   onboarded: boolean;
   cameraConsentAt: string | null;
   intent: string;
-  focus: Focus | null;
-  skinType: SkinType | null;
+  focus: Focus[];
+  skinType: SkinType[];
   tone: Tone | null;
   voice: boolean;
 };
@@ -51,8 +51,8 @@ export const defaultPrefs: Prefs = {
   onboarded: false,
   cameraConsentAt: null,
   intent: "",
-  focus: null,
-  skinType: null,
+  focus: [],
+  skinType: [],
   tone: null,
   voice: true,
 };
@@ -104,7 +104,7 @@ export function loadData(owner: string): UserData {
     if (!raw) return emptyData();
     const parsed = JSON.parse(raw) as Partial<UserData>;
     return {
-      prefs: { ...defaultPrefs, ...(parsed.prefs ?? {}) },
+      prefs: { ...defaultPrefs, ...parsed.prefs, focus: asOptions(parsed.prefs?.focus, FOCUS_OPTIONS), skinType: asOptions(parsed.prefs?.skinType, SKIN_OPTIONS) },
       entries: Array.isArray(parsed.entries) ? parsed.entries.map(sanitizeEntry) : [],
       reminders: Array.isArray(parsed.reminders) ? parsed.reminders : [],
     };
@@ -136,4 +136,15 @@ export function newId(): string {
   return typeof crypto !== "undefined" && "randomUUID" in crypto
     ? crypto.randomUUID()
     : `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
+}
+
+export function asOptions<T extends string>(value: unknown, options: T[]): T[] {
+  const list = Array.isArray(value) ? value : [value];
+  return options.filter(item => list.includes(item));
+}
+
+export function toggleOption<T extends string>(list: T[], item: T, exclusive?: T): T[] {
+  if (list.includes(item)) return list.filter(value => value !== item);
+  if (item === exclusive) return [item];
+  return [...list.filter(value => value !== exclusive), item];
 }
