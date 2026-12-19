@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Fluxo do Mylumire
+
+- Trabalhe pelo Git na main, sincronizada com o Lovable. Não use créditos do editor.
+- Desenvolvimento e produção compartilham o mesmo ambiente. Use dados fictícios em testes locais e preserve os dados reais.
+- Confira a main remota, valide cada implementação com testes e build, faça commit das mudanças pertinentes e envie para origin/main. Confira o SHA remoto e informe o resultado.
+- Alessandro publica o frontend pelo botão Publicar do Lovable. Alterações no Supabase externo podem ter efeito imediato.
+- Use o Supabase próprio do Mylumire, OpenAI e Resend conforme orientação do proprietário. Nunca versione credenciais.
