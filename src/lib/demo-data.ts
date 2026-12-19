@@ -55,8 +55,8 @@ export const EXAMPLE_CHECKIN: {
     {
       id: "ex-bochechas",
       zone: "bochechas",
-      x: 0.34,
-      y: 0.47,
+      x: 0.33,
+      y: 0.5,
       title: "Hidratação leve",
       observation: "Área ampla, boa para aplicar o hidratante com calma.",
       tip: "Aplique uma camada fina de hidratante com movimentos para cima.",

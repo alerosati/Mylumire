@@ -36,3 +36,12 @@ use the editor.
 - Confira a main remota, valide cada implementação com testes e build, faça commit das mudanças pertinentes e envie para origin/main. Confira o SHA remoto e informe o resultado.
 - Alessandro publica o frontend pelo botão Publicar do Lovable. Alterações no Supabase externo podem ter efeito imediato.
 - Use o Supabase próprio do Mylumire, OpenAI e Resend conforme orientação do proprietário. Nunca versione credenciais.
+
+## Mylumire
+
+- Backend: only the external Supabase project "Mylumire" via `src/lib/supabase.ts`; never enable Lovable Cloud or the AI gateway. Why: owner's infrastructure decision.
+- `supabase-mylumire/` holds SQL migrations and Edge Functions prepared for that external project; they are applied manually, never run from here. Why: dev and production share one environment.
+- The session lives in the browser (`src/hooks/use-app.tsx`); routes under `src/routes/_authenticated/` are gated client-side and data access is enforced by RLS. Why: no app-owned server session exists.
+- Selfie pixels stay in memory inside the mirror route only; anything persisted goes through `sanitizeEntry` in `src/lib/store.ts`. Why: photos must never be stored.
+- UI strings go through `t()` with keys in `src/lib/i18n/pt-BR.ts` (source of truth); other locales fall back to it.
+- Service worker registration happens only in `src/lib/pwa.ts`. Why: it must never register in previews.
