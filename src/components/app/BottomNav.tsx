@@ -1,0 +1,48 @@
+import { Link } from "@tanstack/react-router";
+import { BookOpen, NotebookPen, ScanFace, UserRound } from "lucide-react";
+import { useApp } from "@/hooks/use-app";
+
+const ITEMS = [
+  { to: "/espelho", key: "nav.espelho", icon: ScanFace },
+  { to: "/dashboard", key: "nav.diario", icon: NotebookPen },
+  { to: "/guia", key: "nav.guia", icon: BookOpen },
+  { to: "/perfil", key: "nav.perfil", icon: UserRound },
+] as const;
+
+export function BottomNav() {
+  const { t } = useApp();
+  return (
+    <nav
+      aria-label="Principal"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 backdrop-blur-md"
+      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+    >
+      <ul className="mx-auto grid max-w-md grid-cols-4">
+        {ITEMS.map(({ to, key, icon: Icon }) => (
+          <li key={to}>
+            <Link
+              to={to}
+              className="flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground transition-colors"
+              activeProps={{ className: "text-foreground", "aria-current": "page" }}
+            >
+              {({ isActive }) => (
+                <>
+                  <span
+                    className={
+                      isActive
+                        ? "flex h-8 w-14 items-center justify-center rounded-full bg-accent"
+                        : "flex h-8 w-14 items-center justify-center rounded-full"
+                    }
+                  >
+                    <Icon className="size-5" aria-hidden />
+                  </span>
+                  {t(key)}
+                </>
+              )}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
