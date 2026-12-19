@@ -4,7 +4,6 @@ import { isLocale, translate, type Locale, type MessageKey } from "@/lib/i18n";
 import { getSupabase } from "@/lib/supabase";
 import {
   DEMO_FLAG_KEY,
-  DEMO_OWNER,
   LOCALE_KEY,
   clearData,
   emptyData,
@@ -19,7 +18,7 @@ import {
 } from "@/lib/store";
 
 export type Session = {
-  mode: "demo" | "account";
+  mode: "account";
   userId: string;
   email: string | null;
   role: Role;
@@ -33,7 +32,6 @@ type AppContextValue = {
   locale: Locale;
   t: (key: MessageKey, vars?: Record<string, string | number>) => string;
   setLocale: (l: Locale) => void;
-  startDemo: () => void;
   signOut: () => Promise<void>;
   updatePrefs: (p: Partial<Prefs>) => void;
   saveEntry: (e: Omit<DiaryEntry, "id" | "date">) => DiaryEntry;
@@ -46,7 +44,7 @@ type AppContextValue = {
 
 const AppContext = createContext<AppContextValue | null>(null);
 
-const ownerOf = (s: Session) => (s.mode === "demo" ? DEMO_OWNER : s.userId);
+const ownerOf = (s: Session) => s.userId;
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
@@ -71,14 +69,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
 
     const supabase = getSupabase();
-    const demoActive = () => {
-      try {
-        return window.localStorage.getItem(DEMO_FLAG_KEY) === "1";
-      } catch {
-        return false;
-      }
-    };
-
     const fromAccount = async (userId: string, email: string | null) => {
       // O papel vem do servidor. Sem a tabela (migrations ainda não aplicadas), vale "user".
       let role: Role = "user";
@@ -101,7 +91,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     };
 
     if (!supabase) {
-      adopt(demoActive() ? { mode: "demo", userId: DEMO_OWNER, email: null, role: "user" } : null);
+      adopt(null);
       setReady(true);
       return;
     }
@@ -109,7 +99,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     void supabase.auth.getSession().then(async ({ data: s }) => {
       const user = s.session?.user;
       if (user) await fromAccount(user.id, user.email ?? null);
-      else adopt(demoActive() ? { mode: "demo", userId: DEMO_OWNER, email: null, role: "user" } : null);
+      else adopt(null);
       if (!cancelled) setReady(true);
     });
     const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
@@ -156,14 +146,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
           // sem ação
         }
       },
-      startDemo: () => {
-        try {
-          window.localStorage.setItem(DEMO_FLAG_KEY, "1");
-        } catch {
-          // segue em memória
-        }
-        adopt({ mode: "demo", userId: DEMO_OWNER, email: null, role: "user" });
-      },
       signOut: async () => {
         const s = sessionRef.current;
         try {
@@ -171,7 +153,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         } catch {
           // sem ação
         }
-        if (s?.mode === "account") await getSupabase()?.auth.signOut();
+        if (s?.mode === "account") await getSupabase()?.auth.signOut({ scope: "local" });
         adopt(null);
       },
       updatePrefs: (p) => mutate((d) => ({ ...d, prefs: { ...d.prefs, ...p } })),

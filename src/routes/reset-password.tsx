@@ -1,3 +1,4 @@
+import { BackButton } from "@/components/app/BackButton";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -16,7 +17,7 @@ export const Route = createFileRoute("/reset-password")({
 });
 
 function ResetPassword() {
-  const { t } = useApp();
+  const { t, signOut } = useApp();
   const navigate = useNavigate();
   const [valid, setValid] = useState<boolean | null>(null);
   const [password, setPassword] = useState("");
@@ -60,6 +61,7 @@ function ResetPassword() {
 
   return (
     <Screen nav={false} className="flex min-h-dvh flex-col justify-center">
+      <BackButton onBack={async () => { await signOut(); void navigate({ to: "/auth", replace: true }); }} />
       <Logo className="mx-auto w-40" priority />
       <SoftCard className="mt-4">
         <h1 className="text-xl font-semibold">{t("auth.resetTitle")}</h1>

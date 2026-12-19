@@ -14,6 +14,7 @@ export const esES: Partial<Record<MessageKey, string>> = {
   "common.pending": "Pendiente",
   "common.close": "Cerrar",
   "common.demoBadge": "Demostración",
+  "auth.welcome": "Tu momento de cuidado",
   "auth.tagline": "Pequeños gestos de cuidado, en dos minutos o menos.",
   "auth.google": "Continuar con Google",
   "auth.googlePending": "El acceso con Google está pendiente de configuración.",

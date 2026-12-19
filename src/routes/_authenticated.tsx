@@ -5,7 +5,7 @@ import { Splash } from "@/components/app/Splash";
 import { useApp } from "@/hooks/use-app";
 import { canAccess } from "@/lib/access";
 
-// A sessão vive no navegador (demonstração local ou Supabase Auth), então a proteção
+// A sessão vive no navegador (Supabase Auth), então a proteção
 // acontece aqui: sem sessão vai para /auth; sem onboarding concluído vai para /onboarding.
 export const Route = createFileRoute("/_authenticated")({
   component: AuthenticatedLayout,
@@ -26,18 +26,8 @@ function AuthenticatedLayout() {
 
   return (
     <div className="min-h-dvh">
-      {session.mode === "demo" ? <DemoBadge /> : null}
       <Outlet />
       <BottomNav />
     </div>
-  );
-}
-
-function DemoBadge() {
-  const { t } = useApp();
-  return (
-    <p className="pointer-events-none fixed right-3 z-30 rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground shadow-soft" style={{ top: "max(0.5rem, env(safe-area-inset-top))" }}>
-      {t("common.demoBadge")}
-    </p>
   );
 }

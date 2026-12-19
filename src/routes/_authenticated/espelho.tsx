@@ -1,3 +1,4 @@
+import { BackButton } from "@/components/app/BackButton";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Camera, CameraOff, Check, CircleDashed, RotateCcw, ShieldCheck, WifiOff } from "lucide-react";
@@ -30,7 +31,7 @@ function EspelhoPage() {
   if (!data.prefs.cameraConsentAt) {
     return (
       <Screen>
-        <h1 className="text-2xl font-semibold">{t("mirror.title")}</h1>
+        <div className="flex items-center gap-3"><BackButton fallback="/perfil" /><h1 className="text-2xl font-semibold">{t("mirror.title")}</h1></div>
         <SoftCard className="mt-6">
           <ShieldCheck className="size-8 text-brand" aria-hidden />
           <h2 className="mt-3 text-lg font-semibold">{t("mirror.consentTitle")}</h2>
@@ -245,7 +246,7 @@ function MirrorCamera() {
       ) : null}
 
       <header className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">{phase === "preview" ? t("mirror.previewTitle") : t("mirror.title")}</h1>
+        <div className="flex items-center gap-3"><BackButton fallback="/perfil" onBack={phase === "preview" ? retake : undefined} /><h1 className="text-2xl font-semibold">{phase === "preview" ? t("mirror.previewTitle") : t("mirror.title")}</h1></div>
         <Button asChild variant="ghost" size="touch" className="-mr-3 px-4">
           <Link to="/dashboard">{t("common.exit")}</Link>
         </Button>
@@ -253,7 +254,7 @@ function MirrorCamera() {
 
       <div
         className={cn(
-          "relative mt-3 aspect-[3/4] w-full overflow-hidden rounded-[2rem] mirror-frame",
+          "relative mx-auto mt-3 aspect-[3/4] w-full max-w-[min(100%,48dvh)] overflow-hidden rounded-[2rem] mirror-frame",
           cameraOn && light === "5200" && "ring-[10px] ring-light-5200",
           cameraOn && light === "4500" && "ring-[10px] ring-light-4500",
         )}
@@ -281,7 +282,7 @@ function MirrorCamera() {
             <p
               role="status"
               aria-live="polite"
-              className="absolute inset-x-4 bottom-4 rounded-full bg-scrim px-4 py-2.5 text-center text-sm font-medium text-on-photo backdrop-blur-sm"
+              className="absolute inset-x-4 bottom-11 rounded-full bg-scrim px-4 py-2.5 text-center text-sm font-medium text-on-photo backdrop-blur-sm"
             >
               {status}
             </p>
@@ -310,6 +311,11 @@ function MirrorCamera() {
 
       {cameraOn ? (
         <>
+          <Button size="icon-touch" className="raised-action relative z-10 mx-auto -mt-8 flex size-[4.5rem] border-4 border-card [&_svg]:size-8"
+            aria-label={t("mirror.capture")} title={t("mirror.capture")}
+            disabled={phase !== "live" || !quality?.ok} onClick={capture}>
+            <Camera aria-hidden />
+          </Button>
           <ul className="mt-4 grid grid-cols-2 gap-2">
             {checks.map((c) => (
               <li key={c.key} className={cn("flex items-center gap-2 rounded-full px-3 py-2 text-sm", c.ok ? "bg-secondary font-medium" : "bg-muted text-muted-foreground")}>
@@ -320,7 +326,7 @@ function MirrorCamera() {
             ))}
           </ul>
 
-          <div className="mt-4 flex items-center justify-between gap-3">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <span id="light-label" className="text-sm font-medium">{t("mirror.light")}</span>
             <ToggleGroup type="single" value={light} onValueChange={(v) => v && setLight(v as Light)} aria-labelledby="light-label" className="light-track rounded-full bg-muted p-1">
               <ToggleGroupItem value="off" className="h-11 rounded-full px-3 text-sm data-[state=on]:bg-card">{t("mirror.lightOff")}</ToggleGroupItem>
@@ -329,10 +335,7 @@ function MirrorCamera() {
             </ToggleGroup>
           </div>
 
-          <Button size="touch" className="raised-action mt-4 h-14 w-full" disabled={phase !== "live" || !quality?.ok} onClick={capture}>
-            <Camera aria-hidden />
-            {t("mirror.capture")}
-          </Button>
+
           <Button asChild variant="ghost" size="touch" className="mt-1 w-full">
             <Link to="/check-in">{t("mirror.example")}</Link>
           </Button>

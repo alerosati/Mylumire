@@ -278,3 +278,42 @@
     transform: translateY(2px);
   }
 }
+
+.auth-page {
+  background:
+    radial-gradient(ellipse at 10% 5%, #e3ede6, transparent 55%),
+    radial-gradient(ellipse at 95% 95%, #f4e8d9, transparent 48%),
+    var(--background);
+}
+.auth-art img {
+  mask-image: radial-gradient(ellipse closest-side, black 85%, transparent 100%);
+  mask-size: 147% 145%;
+  mask-position: center;
+}
+@media (min-width: 48rem) {
+  .auth-shell {
+    overflow: hidden;
+    border-radius: 2.25rem;
+    background: var(--card);
+    box-shadow: 0 28px 80px -36px #314d4655, 0 2px 8px #34453f08;
+  }
+  .auth-art {
+    min-height: 32rem;
+    background: radial-gradient(ellipse at 50% 35%, #faf8f4, #e3ede6 70%, #cfdfd5);
+  }
+  .auth-art::before, .auth-art::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: 95%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1px solid #d4b894aa;
+    top: -65%;
+    left: -26%;
+    box-shadow: 0 0 0 14px #ffffff40, 0 0 0 42px #ffffff24;
+  }
+  .auth-art::after {
+    inset: auto -45% -60% auto;
+  }
+}

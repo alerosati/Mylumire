@@ -1,3 +1,4 @@
+import { BackButton } from "@/components/app/BackButton";
 import { Preferences } from "@/components/app/Preferences";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -38,7 +39,7 @@ function Perfil() {
 
   return (
     <Screen>
-      <h1 className="text-2xl font-semibold">{t("profile.title")}</h1>
+      <div className="flex items-center gap-3"><BackButton /><h1 className="text-2xl font-semibold">{t("profile.title")}</h1></div>
       {session?.email ? <p className="mt-1 text-sm text-muted-foreground">{session.email}</p> : null}
 
       <SoftCard className="mt-5 space-y-4">
@@ -99,7 +100,7 @@ function Perfil() {
 
       <div className="mt-6 space-y-2">
         <Button size="touch" variant="outline" className="w-full" onClick={leave}>
-          {session?.mode === "demo" ? t("profile.exitDemo") : t("profile.signout")}
+          {t("profile.signout")}
         </Button>
         <Button size="touch" variant="ghost" className="w-full text-destructive" onClick={() => { clearAll(); toast.success(t("profile.cleared")); }}>
           {t("profile.clear")}

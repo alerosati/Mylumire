@@ -12,6 +12,7 @@ export const ptBR = {
   "common.pending": "Pendente",
   "common.close": "Fechar",
   "common.demoBadge": "Demonstração",
+  "auth.welcome": "Seu momento de cuidado",
   "auth.tagline": "Pequenos gestos de cuidado, em até dois minutos.",
   "auth.google": "Continuar com Google",
   "auth.googlePending": "Login com Google pendente de configuração.",

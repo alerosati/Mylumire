@@ -1,3 +1,4 @@
+import { BackButton } from "@/components/app/BackButton";
 import { createFileRoute } from "@tanstack/react-router";
 import { Droplets, Leaf, Sun, Stethoscope } from "lucide-react";
 import { Screen } from "@/components/app/Screen";
@@ -17,7 +18,7 @@ function Guia() {
   return (
     <Screen>
       <header className="text-center">
-        <h1 className="text-2xl font-semibold">{t("guide.title")}</h1>
+        <div className="flex items-center gap-3"><BackButton /><h1 className="text-2xl font-semibold">{t("guide.title")}</h1></div>
         <p className="mt-1 text-muted-foreground">{t("guide.subtitle")}</p>
       </header>
 

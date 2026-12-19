@@ -1,3 +1,4 @@
+import { BackButton } from "@/components/app/BackButton";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { enUS, es, pt, ptBR } from "date-fns/locale";
@@ -54,9 +55,9 @@ function Diario() {
     <Screen>
       <header>
         <p className="text-sm text-muted-foreground">{new Intl.DateTimeFormat(INTL[locale], { weekday: "long", day: "numeric", month: "long" }).format(new Date())}</p>
-        <h1 className="text-2xl font-semibold">
+        <div className="flex items-center gap-3"><BackButton /><h1 className="text-2xl font-semibold">
           {greeting}{prefs.displayName ? `, ${prefs.displayName}` : ""}
-        </h1>
+        </h1></div>
       </header>
 
       {!latest ? (

@@ -3,9 +3,8 @@
 export const SUPABASE_PROJECT_REF = "nlsdadhvoztiivsqzyqz";
 export const SUPABASE_URL = `https://${SUPABASE_PROJECT_REF}.supabase.co`;
 
-// Chave publicável (anon) do projeto Mylumire. Enquanto estiver vazia, o app roda
-// em demonstração local. Pode ser definida aqui ou em VITE_SUPABASE_PUBLISHABLE_KEY.
-const INLINE_PUBLISHABLE_KEY = "";
+// Identificador público do cliente web do projeto externo.
+const INLINE_PUBLISHABLE_KEY = "sb_publishable_-0HVMOyaAIoF2orUcXfUyQ_99i5rhIK";
 
 export const SUPABASE_PUBLISHABLE_KEY: string =
   (import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] as string | undefined) ?? INLINE_PUBLISHABLE_KEY;

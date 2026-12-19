@@ -1,3 +1,4 @@
+import { BackButton } from "@/components/app/BackButton";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ShieldCheck, Sparkles } from "lucide-react";
@@ -21,7 +22,7 @@ export const Route = createFileRoute("/onboarding")({
 });
 
 function Onboarding() {
-  const { ready, session, data, t, updatePrefs } = useApp();
+  const { ready, session, data, t, updatePrefs, signOut } = useApp();
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const [consent, setConsent] = useState(false);
@@ -57,10 +58,10 @@ function Onboarding() {
 
   return (
     <Screen nav={false} className="flex min-h-dvh flex-col">
-      <div className="pt-2">
+      <div className="flex items-center gap-3 pt-2"><BackButton onBack={() => step > 1 ? setStep(step - 1) : void signOut()} /><div className="flex-1">
         <p className="text-xs font-medium text-muted-foreground">{t("onb.step", { n: step })}</p>
         <Progress value={step * 25} className="mt-2 h-1.5" aria-label={t("onb.step", { n: step })} />
-      </div>
+      </div></div>
 
       <div className="flex-1 py-6">
         {step === 1 ? (
