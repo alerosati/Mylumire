@@ -9,7 +9,7 @@ export function Logo({ className, priority = false }: { className?: string; prio
       height={306}
       loading={priority ? "eager" : "lazy"}
       fetchPriority={priority ? "high" : "auto"}
-      className={cn("h-auto object-contain", className)}
+      className={cn("h-auto rounded-[20%] object-contain shadow-soft", className)}
     />
   );
 }

@@ -87,7 +87,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { title: "Mylumire" },
       { name: "description", content: "Autocuidado visual em pequenos gestos de até dois minutos." },
-      { name: "theme-color", content: "#e0dfdb" },
+      { name: "theme-color", content: "#faf8f4" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-title", content: "Mylumire" },
       { property: "og:title", content: "Mylumire" },

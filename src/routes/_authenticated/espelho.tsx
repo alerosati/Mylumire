@@ -253,7 +253,7 @@ function MirrorCamera() {
 
       <div
         className={cn(
-          "relative mt-3 aspect-[3/4] w-full overflow-hidden rounded-[2rem] bg-primary shadow-soft",
+          "relative mt-3 aspect-[3/4] w-full overflow-hidden rounded-[2rem] mirror-frame",
           cameraOn && light === "5200" && "ring-[10px] ring-light-5200",
           cameraOn && light === "4500" && "ring-[10px] ring-light-4500",
         )}
@@ -267,7 +267,7 @@ function MirrorCamera() {
         />
         {cameraOn ? (
           <>
-            <svg viewBox="0 0 300 400" className="pointer-events-none absolute inset-0 size-full" aria-hidden>
+            <svg viewBox="0 0 300 400" className="mirror-guide pointer-events-none absolute inset-0 size-full" aria-hidden>
               <ellipse
                 cx="150"
                 cy="188"
@@ -322,14 +322,14 @@ function MirrorCamera() {
 
           <div className="mt-4 flex items-center justify-between gap-3">
             <span id="light-label" className="text-sm font-medium">{t("mirror.light")}</span>
-            <ToggleGroup type="single" value={light} onValueChange={(v) => v && setLight(v as Light)} aria-labelledby="light-label" className="rounded-full bg-muted p-1">
+            <ToggleGroup type="single" value={light} onValueChange={(v) => v && setLight(v as Light)} aria-labelledby="light-label" className="light-track rounded-full bg-muted p-1">
               <ToggleGroupItem value="off" className="h-11 rounded-full px-3 text-sm data-[state=on]:bg-card">{t("mirror.lightOff")}</ToggleGroupItem>
               <ToggleGroupItem value="5200" className="h-11 rounded-full px-3 text-sm data-[state=on]:bg-card">5200 K</ToggleGroupItem>
               <ToggleGroupItem value="4500" className="h-11 rounded-full px-3 text-sm data-[state=on]:bg-card">4500 K</ToggleGroupItem>
             </ToggleGroup>
           </div>
 
-          <Button size="touch" className="mt-4 h-14 w-full" disabled={phase !== "live" || !quality?.ok} onClick={capture}>
+          <Button size="touch" className="raised-action mt-4 h-14 w-full" disabled={phase !== "live" || !quality?.ok} onClick={capture}>
             <Camera aria-hidden />
             {t("mirror.capture")}
           </Button>

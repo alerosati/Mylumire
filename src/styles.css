@@ -24,7 +24,7 @@
  * classes (e.g. --color-primary -> bg-primary, text-primary).
  *
  * The :root and .dark blocks define the actual color values using oklch.
- * All colors MUST use oklch format.
+ * Brand colors use the approved hex palette.
  *
  * To add a new semantic color:
  * 1. Add the variable to :root (light value) and .dark (dark value)
@@ -88,33 +88,33 @@
 }
 
 :root {
-  /* Mylumire: areia claro, marfim, champanhe, taupe e sálvia */
+  /* Mylumire: marfim, eucalipto, sálvia e champanhe */
   --radius: 1.25rem;
-  --background: oklch(0.904 0.005 90);
-  --foreground: oklch(0.31 0.018 52);
-  --card: oklch(0.986 0.009 82);
+  --background: #FAF8F4;
+  --foreground: #34453F;
+  --card: #FFFDFB;
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--card-foreground);
-  --primary: oklch(0.415 0.038 57);
-  --primary-foreground: oklch(0.99 0.006 80);
-  --secondary: oklch(0.88 0.04 75);
-  --secondary-foreground: oklch(0.33 0.035 57);
-  --muted: oklch(0.93 0.014 78);
-  --muted-foreground: oklch(0.43 0.018 55);
-  --accent: oklch(0.89 0.036 151);
-  --accent-foreground: oklch(0.32 0.047 157);
+  --primary: #52796F;
+  --primary-foreground: #FFFFFF;
+  --secondary: #E3EDE6;
+  --secondary-foreground: #34453F;
+  --muted: #F0F3EE;
+  --muted-foreground: #52645D;
+  --accent: #E3EDE6;
+  --accent-foreground: #34453F;
   --destructive: oklch(0.52 0.19 27);
   --destructive-foreground: oklch(0.985 0.011 92);
-  --border: oklch(0.79 0.027 73);
-  --input: oklch(0.69 0.035 70);
-  --ring: oklch(0.46 0.065 155);
-  --brand: oklch(0.46 0.075 70);
-  --brand-soft: oklch(0.83 0.052 75);
-  --success: oklch(0.5 0.09 160);
+  --border: #D5DFD7;
+  --input: #A3B9A8;
+  --ring: #52796F;
+  --brand: #52796F;
+  --brand-soft: #D4B894;
+  --success: #52796F;
   --light-5200: oklch(0.95 0.035 75);
   --light-4500: oklch(0.92 0.06 70);
-  --scrim: oklch(0.2 0.02 55 / 55%);
+  --scrim: rgb(27 50 43 / 72%);
   --on-photo: oklch(0.985 0.011 92);
   --google-surface: #ffffff;
   --google-border: #747775;
@@ -226,5 +226,55 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+
+/* Light comes from above. Keep the camera stream free of filters. */
+.mirror-frame {
+  background: radial-gradient(ellipse at 36% 20%, #e3ede6, #a3b9a8 64%, #769388);
+  box-shadow: var(--tw-ring-shadow, 0 0 transparent), 0 9px 18px -10px #34453f60;
+}
+.mirror-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px #d4b894, inset 0 3px 6px #34453f38, inset 0 -2px 3px #ffffff90;
+}
+.mirror-guide {
+  filter: drop-shadow(0 1px 2px #263f38aa);
+}
+.light-track {
+  box-shadow: inset 0 2px 4px #34453f26, 0 1px 0 white;
+}
+.light-track [data-state="on"] {
+  color: var(--foreground);
+  box-shadow: inset 0 1px 0 white, 0 2px 1px #b9cabe, 0 4px 7px #34453f25;
+}
+.raised-action, .care-choice[aria-pressed="true"] {
+  background-color: var(--primary);
+  background-image: linear-gradient(180deg, transparent, #173f352e);
+  box-shadow: inset 0 1px 1px #ffffff65, 0 3px 0 #34584f, 0 7px 12px -5px #34453f65;
+}
+.care-choice[aria-pressed="false"] {
+  box-shadow: inset 0 1px 0 white, 0 2px 0 #d5dfd7, 0 4px 7px -4px #34453f38;
+}
+.raised-action:disabled {
+  opacity: 1;
+  background: #e3ede6;
+  color: #52645d;
+  box-shadow: inset 0 2px 4px #34453f1f;
+}
+.raised-action:not(:disabled):active, .care-choice:active {
+  box-shadow: inset 0 2px 5px #21383145;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .raised-action, .care-choice {
+    transition: transform 120ms ease, box-shadow 120ms ease, background-color 150ms ease;
+  }
+  .raised-action:not(:disabled):active, .care-choice:active {
+    transform: translateY(2px);
   }
 }

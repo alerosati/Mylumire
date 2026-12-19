@@ -18,7 +18,7 @@ export function Choice({
       aria-pressed={selected}
       onClick={onSelect}
       className={cn(
-        "flex items-center justify-between gap-1 min-h-12 rounded-2xl border px-4 py-2 text-left text-sm font-medium transition-colors",
+        "care-choice flex items-center justify-between gap-1 min-h-12 rounded-2xl border px-4 py-2 text-left text-sm font-medium transition-colors",
         selected ? "border-success bg-success text-white" : "border-border bg-card text-foreground",
       )}
     >
