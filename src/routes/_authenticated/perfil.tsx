@@ -22,7 +22,7 @@ export const Route = createFileRoute("/_authenticated/perfil")({
 });
 
 function Perfil() {
-  const { t, data, session, locale, setLocale, updatePrefs, clearAll, signOut } = useApp();
+  const { t, data, session, syncStatus, locale, setLocale, updatePrefs, clearAll, signOut } = useApp();
   const navigate = useNavigate();
   const { prefs } = data;
 
@@ -44,6 +44,7 @@ function Perfil() {
       <div className="flex items-center gap-3"><BackButton /><h1 className="text-2xl font-semibold">{t("profile.title")}</h1></div>
       {session?.email ? <p className="mt-1 text-sm text-muted-foreground">{session.email}</p> : null}
 
+      <p role="status" className="mt-3 rounded-2xl bg-secondary px-4 py-3 text-sm">{t(`sync.${syncStatus}`)}</p>
       <SoftCard className="mt-5 space-y-4">
         <h2 className="text-lg font-semibold">{t("profile.preferences")}</h2>
         <div className="space-y-2">
@@ -104,7 +105,7 @@ function Perfil() {
         <Button size="touch" variant="outline" className="w-full" onClick={leave}>
           {t("profile.signout")}
         </Button>
-        <Button size="touch" variant="ghost" className="w-full text-destructive" onClick={() => { clearAll(); toast.success(t("profile.cleared")); }}>
+        <Button size="touch" variant="ghost" className="w-full text-destructive" disabled={syncStatus === "saving"} onClick={async () => { if (!window.confirm(t("sync.clearConfirm"))) return; await clearAll(); toast.success(t("profile.cleared")); }}>
           {t("profile.clear")}
         </Button>
         <Button asChild variant="link" className="h-11 w-full">

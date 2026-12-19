@@ -1,4 +1,14 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { accountSync, type SyncStatus } from "@/lib/account-sync";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { isRole, type Role } from "@/lib/access";
 import { isLocale, translate, type Locale, type MessageKey } from "@/lib/i18n";
 import { getSupabase } from "@/lib/supabase";
@@ -39,12 +49,11 @@ type AppContextValue = {
   addReminder: (label: string, time: string) => void;
   updateReminder: (id: string, patch: Partial<Omit<Reminder, "id">>) => void;
   removeReminder: (id: string) => void;
-  clearAll: () => void;
+  clearAll: () => Promise<void>;
+  syncStatus: SyncStatus;
 };
 
 const AppContext = createContext<AppContextValue | null>(null);
-
-const ownerOf = (s: Session) => s.userId;
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
@@ -53,93 +62,118 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>("pt-BR");
   const sessionRef = useRef<Session | null>(null);
 
-  const adopt = useCallback((next: Session | null) => {
-    sessionRef.current = next;
-    setSession(next);
-    setData(next ? loadData(ownerOf(next)) : emptyData());
+  const cache = useRef(emptyData());
+  const language = useRef<Locale>("pt-BR");
+  const sync = useRef<ReturnType<typeof accountSync> | null>(null);
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>("local");
+
+  const reset = useCallback(() => {
+    sync.current?.stop();
+    sync.current = null;
+    sessionRef.current = null;
+    setSession(null);
+    cache.current = emptyData();
+    setData(cache.current);
+    setSyncStatus("local");
+    setReady(true);
   }, []);
 
   useEffect(() => {
-    let cancelled = false;
-    try {
-      const stored = window.localStorage.getItem(LOCALE_KEY);
-      if (isLocale(stored)) setLocaleState(stored);
-    } catch {
-      // idioma padrão
+    const db = getSupabase();
+    if (!db) {
+      reset();
+      return;
     }
-
-    const supabase = getSupabase();
-    const fromAccount = async (userId: string, email: string | null) => {
-      // O papel vem do servidor. Sem a tabela (migrations ainda não aplicadas), vale "user".
-      let role: Role = "user";
-      try {
-        const res = await supabase?.from("user_roles").select("role").eq("user_id", userId);
-        const roles = (res?.data ?? []).map((r) => (r as { role: unknown }).role).filter(isRole);
-        role = roles.includes("admin")
+    let generation = 0;
+    let loading = "";
+    const { data: sub } = db.auth.onAuthStateChange((_event, auth) => {
+      const user = auth?.user;
+      if (!user) {
+        generation++;
+        loading = "";
+        reset();
+        return;
+      }
+      if (loading === user.id || sessionRef.current?.userId === user.id) return;
+      reset();
+      setReady(false);
+      loading = user.id;
+      const ticket = ++generation;
+      // Leave the Auth callback before querying PostgREST.
+      setTimeout(async () => {
+        if (ticket !== generation) return;
+        let preferred: Locale = "pt-BR";
+        try {
+          const stored = localStorage.getItem(LOCALE_KEY);
+          if (isLocale(stored)) preferred = stored;
+        } catch {
+          /* use default */
+        }
+        const client = accountSync(db, user.id, setSyncStatus);
+        sync.current = client;
+        const initial = loadData(user.id);
+        const [snapshot, roleQuery] = await Promise.all([
+          client.init({ data: initial, locale: preferred }),
+          db.from("user_roles").select("role").eq("user_id", user.id),
+        ]);
+        if (ticket !== generation) return;
+        const roles = (roleQuery.data ?? []).map((row) => row.role).filter(isRole);
+        const role: Role = roles.includes("admin")
           ? "admin"
           : roles.includes("partner")
             ? "partner"
             : roles.includes("brand")
               ? "brand"
               : "user";
-      } catch {
-        role = "user";
-      }
-      if (cancelled) return;
-      const next: Session = { mode: "account", userId, email, role };
-      adopt(next);
+        const next: Session = { mode: "account", userId: user.id, email: user.email ?? null, role };
+        sessionRef.current = next;
+        cache.current = snapshot.data;
+        language.current = isLocale(snapshot.locale) ? snapshot.locale : preferred;
+        saveData(user.id, snapshot.data);
+        setLocaleState(language.current);
+        setData(snapshot.data);
+        setSession(next);
+        setReady(true);
+        loading = "";
+      }, 0);
+    });
+    const retry = () => {
+      void sync.current?.flush();
     };
-
-    if (!supabase) {
-      adopt(null);
-      setReady(true);
-      return;
-    }
-
-    void supabase.auth.getSession().then(async ({ data: s }) => {
-      const user = s.session?.user;
-      if (user) await fromAccount(user.id, user.email ?? null);
-      else adopt(null);
-      if (!cancelled) setReady(true);
-    });
-    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
-      const user = s?.user;
-      if (user && sessionRef.current?.userId !== user.id) {
-        try {
-          window.localStorage.removeItem(DEMO_FLAG_KEY);
-        } catch {
-          // sem ação
-        }
-        // adiado para não chamar o Supabase dentro do próprio callback
-        setTimeout(() => void fromAccount(user.id, user.email ?? null), 0);
-      } else if (event === "SIGNED_OUT" && sessionRef.current?.mode === "account") {
-        adopt(null);
-      }
-    });
+    window.addEventListener("online", retry);
+    window.addEventListener("pagehide", retry);
     return () => {
-      cancelled = true;
+      generation++;
       sub.subscription.unsubscribe();
+      sync.current?.stop();
+      sessionRef.current = null;
+      window.removeEventListener("online", retry);
+      window.removeEventListener("pagehide", retry);
     };
-  }, [adopt]);
+  }, [reset]);
 
   const mutate = useCallback((fn: (d: UserData) => UserData) => {
-    setData((prev) => {
-      const next = fn(prev);
-      const s = sessionRef.current;
-      if (s) saveData(ownerOf(s), next);
-      return next;
-    });
+    const user = sessionRef.current;
+    if (!user) return;
+    const next = fn(cache.current);
+    cache.current = next;
+    saveData(user.userId, next);
+    setData(next);
+    sync.current?.change({ data: next, locale: language.current });
   }, []);
 
   const value = useMemo<AppContextValue>(() => {
     return {
       ready,
+      syncStatus,
       session,
       data,
       locale,
       t: (key, vars) => translate(locale, key, vars),
       setLocale: (l) => {
         setLocaleState(l);
+        language.current = l;
+        sync.current?.change({ data: cache.current, locale: l });
         try {
           window.localStorage.setItem(LOCALE_KEY, l);
         } catch {
@@ -153,8 +187,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         } catch {
           // sem ação
         }
+        await sync.current?.flush();
         if (s?.mode === "account") await getSupabase()?.auth.signOut({ scope: "local" });
-        adopt(null);
+        reset();
       },
       updatePrefs: (p) => mutate((d) => ({ ...d, prefs: { ...d.prefs, ...p } })),
       saveEntry: (e) => {
@@ -167,25 +202,46 @@ export function AppProvider({ children }: { children: ReactNode }) {
           ...d,
           entries: d.entries.map((en) =>
             en.id === entryId
-              ? { ...en, checklist: en.checklist.map((c) => (c.id === itemId ? { ...c, done: !c.done } : c)) }
+              ? {
+                  ...en,
+                  checklist: en.checklist.map((c) =>
+                    c.id === itemId ? { ...c, done: !c.done } : c,
+                  ),
+                }
               : en,
           ),
         })),
       addReminder: (label, time) =>
         mutate((d) => ({
           ...d,
-          reminders: [...d.reminders, { id: newId(), label: label.slice(0, 60), time, enabled: true }],
+          reminders: [
+            ...d.reminders,
+            { id: newId(), label: label.slice(0, 60), time, enabled: true },
+          ],
         })),
       updateReminder: (id, patch) =>
-        mutate((d) => ({ ...d, reminders: d.reminders.map((r) => (r.id === id ? { ...r, ...patch } : r)) })),
-      removeReminder: (id) => mutate((d) => ({ ...d, reminders: d.reminders.filter((r) => r.id !== id) })),
-      clearAll: () => {
+        mutate((d) => ({
+          ...d,
+          reminders: d.reminders.map((r) => (r.id === id ? { ...r, ...patch } : r)),
+        })),
+      removeReminder: (id) =>
+        mutate((d) => ({ ...d, reminders: d.reminders.filter((r) => r.id !== id) })),
+      clearAll: async () => {
         const s = sessionRef.current;
-        if (s) clearData(ownerOf(s));
-        setData(emptyData());
+        if (s) {
+          clearData(s.userId);
+          try {
+            localStorage.removeItem("mylumire.pending." + s.userId);
+          } catch {
+            /* storage blocked */
+          }
+        }
+        sync.current?.stop();
+        await getSupabase()?.auth.signOut({ scope: "local" });
+        reset();
       },
     };
-  }, [ready, session, data, locale, adopt, mutate]);
+  }, [ready, session, data, locale, reset, mutate, syncStatus]);
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }

@@ -10,6 +10,9 @@ automaticamente**: aplique as migrations e publique a função manualmente, depo
 3. `migrations/0003_reminders.sql` — lembretes.
 4. `migrations/0004_analysis_usage.sql` — contagem de uso da análise (limites).
 
+5. `migrations/0005_multiple_preferences.sql` — múltiplas seleções.
+6. `migrations/0006_account_sync.sql` — perfis existentes, permissões e gravação transacional do diário.
+
 Nenhuma tabela tem coluna para imagem. Selfies não são gravadas em tabelas nem em Storage.
 
 ## Edge Function `analyze-mirror`

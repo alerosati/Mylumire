@@ -18,12 +18,13 @@ function Legal() {
         <Link to="/auth"><ArrowLeft aria-hidden /></Link>
       </Button>
       <h1 className="mt-2 text-2xl font-semibold">{t("legal.title")}</h1>
-      <p className="mt-2 text-sm text-muted-foreground">Versão preliminar. Os textos definitivos serão publicados antes da abertura de contas.</p>
+      <p className="mt-2 text-sm text-muted-foreground">Versão preliminar.</p>
       <SoftCard className="mt-5 space-y-3" >
         <h2 id="privacidade" className="text-lg font-semibold">Privacidade</h2>
         <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed">
           <li>A selfie é usada só durante o check-in, na memória do aparelho, e descartada ao sair do espelho.</li>
           <li>Fotos não são salvas, enviadas para armazenamento, colocadas em cache nem registradas em relatórios de uso.</li>
+          <li>Com a sincronização ativa, preferências, lembretes e registros do diário ficam vinculados à sua conta. A autorização da câmera vale apenas neste aparelho.</li>
           <li>O Diário guarda apenas textos, ações, datas e a posição dos pontos.</li>
           <li>A câmera só abre depois da sua autorização, que pode ser retirada no Perfil.</li>
         </ul>
