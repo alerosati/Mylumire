@@ -1,3 +1,4 @@
+import { useGoogleProvider } from "@/hooks/use-google-provider";
 import { BackButton } from "@/components/app/BackButton";
 import { Preferences } from "@/components/app/Preferences";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -25,9 +26,10 @@ function Perfil() {
   const navigate = useNavigate();
   const { prefs } = data;
 
+  const googleEnabled = useGoogleProvider();
   const connections: { key: MessageKey; on: boolean }[] = [
     { key: "profile.connAccounts", on: integrations.supabase },
-    { key: "profile.connGoogle", on: integrations.supabase && integrations.google },
+    { key: "profile.connGoogle", on: googleEnabled === true },
     { key: "profile.connAnalysis", on: integrations.analysis },
     { key: "profile.connEmail", on: integrations.email },
   ];

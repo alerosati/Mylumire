@@ -19,6 +19,8 @@ export const en: Partial<Record<MessageKey, string>> = {
   "pin.cheek": "Hydration",
   "auth.welcome": "A moment for you",
   "auth.tagline": "Small acts of care, in two minutes or less.",
+  "auth.showPassword": "Show password",
+  "auth.hidePassword": "Hide password",
   "auth.google": "Continue with Google",
   "auth.googlePending": "Google sign-in is not set up yet.",
   "auth.or": "or",

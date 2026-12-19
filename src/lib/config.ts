@@ -11,8 +11,6 @@ export const SUPABASE_PUBLISHABLE_KEY: string =
 
 export const integrations = {
   supabase: SUPABASE_PUBLISHABLE_KEY.length > 0,
-  // Ligar somente depois de ativar o provedor Google no Supabase Mylumire.
-  google: import.meta.env["VITE_GOOGLE_AUTH_ENABLED"] === "true",
   // analyze-mirror (OpenAI) permanece desligada até haver credenciais no servidor
   // e validação do tratamento de imagens.
   analysis: false,

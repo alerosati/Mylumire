@@ -17,6 +17,8 @@ export const ptBR = {
   "pin.cheek": "Hidratação leve",
   "auth.welcome": "Seu momento de cuidado",
   "auth.tagline": "Pequenos gestos de cuidado, em até dois minutos.",
+  "auth.showPassword": "Mostrar senha",
+  "auth.hidePassword": "Ocultar senha",
   "auth.google": "Continuar com Google",
   "auth.googlePending": "Login com Google pendente de configuração.",
   "auth.or": "ou",

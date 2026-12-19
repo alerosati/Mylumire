@@ -1,3 +1,4 @@
+import { PasswordInput } from "@/components/app/PasswordInput";
 import { BackButton } from "@/components/app/BackButton";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
@@ -5,7 +6,6 @@ import { toast } from "sonner";
 import { Logo } from "@/components/app/Logo";
 import { Screen, SoftCard } from "@/components/app/Screen";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useApp } from "@/hooks/use-app";
 import { pageHead } from "@/lib/head";
@@ -76,7 +76,7 @@ function ResetPassword() {
           <form onSubmit={submit} className="mt-4 space-y-4" noValidate>
             <div className="space-y-2">
               <Label htmlFor="new-password">{t("auth.newPassword")}</Label>
-              <Input id="new-password" type="password" autoComplete="new-password" className="h-12" value={password} onChange={(e) => setPassword(e.target.value)} />
+              <PasswordInput id="new-password" autoComplete="new-password" className="h-12" value={password} onChange={(e) => setPassword(e.target.value)} />
               <p className="text-xs text-muted-foreground">{t("auth.passwordHint")}</p>
             </div>
             {error ? <p className="text-sm text-destructive" role="alert">{error}</p> : null}

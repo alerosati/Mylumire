@@ -1,3 +1,5 @@
+import { PasswordInput } from "@/components/app/PasswordInput";
+import { useGoogleProvider } from "@/hooks/use-google-provider";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { z } from "zod";
@@ -32,6 +34,7 @@ type View = "main" | "recover" | "confirm";
 function AuthPage() {
   const { ready, session, t } = useApp();
   const navigate = useNavigate();
+  const googleEnabled = useGoogleProvider();
   const connected = integrations.supabase;
   const [view, setView] = useState<View>("main");
   const [busy, setBusy] = useState(false);
@@ -99,11 +102,15 @@ function AuthPage() {
 
   const google = async () => {
     const supabase = getSupabase();
-    if (!supabase || !integrations.google) return;
-    await supabase.auth.signInWithOAuth({
+    if (!supabase || !googleEnabled || busy) return;
+    setBusy(true);
+    setError(null);
+    const { error: oauthError } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: callbackUrl() },
     });
+    setBusy(false);
+    if (oauthError) fail("auth.errGeneric");
   };
 
   const recover = async (e: FormEvent) => {
@@ -200,25 +207,25 @@ function AuthPage() {
             </form>
           ) : (
             <>
-              {integrations.google && (
-                <>
-                  <button
-                    type="button"
-                    onClick={google}
-                    disabled={!connected || !integrations.google}
-                    className="flex h-12 w-full items-center justify-center gap-3 rounded-full border border-google-border bg-google-surface px-4 text-sm font-medium text-google-text disabled:opacity-60"
-                  >
-                    <GoogleG />
-                    {t("auth.google")}
-                  </button>
-
-                  <div className="my-4 flex items-center gap-3 text-xs text-muted-foreground">
-                    <span className="h-px flex-1 bg-border" />
-                    {t("auth.or")}
-                    <span className="h-px flex-1 bg-border" />
-                  </div>
-                </>
+              <button
+                type="button"
+                onClick={google}
+                disabled={!connected || !googleEnabled || busy}
+                className="flex h-12 w-full items-center justify-center gap-3 rounded-full border border-google-border bg-google-surface px-4 text-sm font-medium text-google-text disabled:opacity-60"
+              >
+                <GoogleG />
+                {t("auth.google")}
+              </button>
+              {googleEnabled === false && (
+                <p className="mt-2 text-center text-xs text-muted-foreground" role="status">
+                  {t("auth.googlePending")}
+                </p>
               )}
+              <div className="my-4 flex items-center gap-3 text-xs text-muted-foreground">
+                <span className="h-px flex-1 bg-border" />
+                {t("auth.or")}
+                <span className="h-px flex-1 bg-border" />
+              </div>
               <Tabs
                 defaultValue="signin"
                 onValueChange={() => {
@@ -240,9 +247,8 @@ function AuthPage() {
                     {emailField("signin-email")}
                     <div className="space-y-2">
                       <Label htmlFor="signin-password">{t("auth.password")}</Label>
-                      <Input
+                      <PasswordInput
                         id="signin-password"
-                        type="password"
                         autoComplete="current-password"
                         className="h-12"
                         value={password}
@@ -291,9 +297,8 @@ function AuthPage() {
                     {emailField("signup-email")}
                     <div className="space-y-2">
                       <Label htmlFor="signup-password">{t("auth.password")}</Label>
-                      <Input
+                      <PasswordInput
                         id="signup-password"
-                        type="password"
                         autoComplete="new-password"
                         className="h-12"
                         value={password}

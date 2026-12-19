@@ -19,6 +19,8 @@ export const esES: Partial<Record<MessageKey, string>> = {
   "pin.cheek": "Hidratación",
   "auth.welcome": "Tu momento de cuidado",
   "auth.tagline": "Pequeños gestos de cuidado, en dos minutos o menos.",
+  "auth.showPassword": "Mostrar contraseña",
+  "auth.hidePassword": "Ocultar contraseña",
   "auth.google": "Continuar con Google",
   "auth.googlePending": "El acceso con Google está pendiente de configuración.",
   "auth.or": "o",
