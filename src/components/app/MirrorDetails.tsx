@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Volume2, VolumeX, ChevronRight } from "lucide-react";
 import { useApp } from "@/hooks/use-app";
 
@@ -6,18 +6,18 @@ import { Dialog, DialogTitle, DialogDescription, DialogContent } from "@/compone
 import type { SavedHotspot } from "@/lib/store";
 import { rankedVoices, styleGuide } from "@/lib/mirror/style";
 
-const comments: Record<SavedHotspot["zone"], string> = {
-  mandibula: "Prenda uma lateral para destacar o contorno.",
-  cabelo_raiz: "Teste uma risca lateral para mudar o volume.",
-  olhos: "Um traço suave realça o canto externo.",
-  sobrancelhas: "Penteie os fios seguindo o arco natural.",
-  cilios: "Separe os fios para um efeito de leque.",
-  testa_zona_t: "Suavize o brilho só no centro da testa.",
-  labios: "Experimente um toque de cor no centro.",
-  barba: "Penteie os fios no sentido do crescimento.",
-  bochechas: "Esfume a cor em direção às têmporas.",
-  nariz: "Suavize o excesso de produto nas laterais.",
-};
+import { comments } from "@/lib/mirror/comments";
+function clipName(p: SavedHotspot | undefined, brief: boolean, example: boolean) {
+  if (!p) return example ? "summary" : null;
+  if (brief) return p.zone + "-short";
+  if (example && ["ex-cabelo", "ex-olhos", "ex-bochechas", "ex-testa"].includes(p.id)) return p.id;
+  for (const goal of ["routine", "event", "work", "natural", "rest"] as const) {
+    const lines = styleGuide(p.zone, goal);
+    if (p.steps.join(" ") === lines.join(" ") && p.tip === lines[2])
+      return p.zone + (goal === "routine" ? "" : "-" + goal);
+  }
+  return null;
+}
 export function useMirrorDetails(
   points: SavedHotspot[],
   summary: string,
@@ -31,7 +31,22 @@ export function useMirrorDetails(
   const [index, setIndex] = useState<number | null>(null);
   const [supported, setSupported] = useState(false);
   const lang = locale === "en" ? "en-US" : locale === "es-419" ? "es-MX" : locale;
-  const storage = "mylumire.voice." + lang;
+  const storage = "mylumire.narration.v1." + lang;
+  const player = useRef<HTMLAudioElement | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const br = lang === "pt-BR";
+  const stop = () => {
+    const a = player.current;
+    player.current = null;
+    if (a) {
+      a.onended = null;
+      a.onplaying = null;
+      a.onerror = null;
+      a.pause();
+    }
+    window.speechSynthesis?.cancel();
+    setPlaying(false);
+  };
   const pt = locale.startsWith("pt");
   const labels = pt
     ? [
@@ -39,7 +54,7 @@ export function useMirrorDetails(
         "Referência de estilo",
         "Experimente",
         "Ver detalhes",
-        "Voz do aparelho",
+        "Voz do espelho",
         "Automática",
         "Voz indisponível neste navegador",
       ]
@@ -64,21 +79,21 @@ export function useMirrorDetails(
         ];
   useEffect(() => {
     const synth = window.speechSynthesis;
-    if (!synth || !window.SpeechSynthesisUtterance) return;
+    if (!br && (!synth || !window.SpeechSynthesisUtterance)) return;
     setSupported(true);
-    const refresh = () => setVoices(rankedVoices(synth.getVoices(), lang));
+    const refresh = () => setVoices(rankedVoices(synth?.getVoices() ?? [], lang));
     refresh();
     try {
       choose(localStorage.getItem(storage) ?? "");
     } catch {
       choose("");
     }
-    synth.addEventListener?.("voiceschanged", refresh);
+    synth?.addEventListener?.("voiceschanged", refresh);
     return () => {
-      synth.removeEventListener?.("voiceschanged", refresh);
-      synth.cancel();
+      synth?.removeEventListener?.("voiceschanged", refresh);
+      stop();
     };
-  }, [lang, storage]);
+  }, [lang, storage, br]);
   const parts = (p: SavedHotspot) =>
     example && pt ? [...styleGuide(p.zone, "routine"), ...p.steps] : p.steps;
   const [selected, setSelected] = useState<number | null>(null);
@@ -91,18 +106,45 @@ export function useMirrorDetails(
   const read = (p?: SavedHotspot, uri = chosen, brief = false) => {
     if (!supported) return;
     const synth = window.speechSynthesis;
-    synth.cancel();
-    const msg = new SpeechSynthesisUtterance(
-      p
-        ? [t(`zone.${p.zone}`), ...(brief ? [comment(p)] : new Set([...parts(p), p.tip]))]
-            .join(". ")
-            .replace(/\.{2,}/g, ".")
-        : summary,
-    );
-    msg.lang = lang;
-    msg.voice = voices.find((v) => v.voiceURI === uri) ?? voices[0] ?? null;
-    msg.rate = data.prefs.tone === "acolhedor" ? 0.93 : 0.98;
-    synth.speak(msg);
+    stop();
+    const native = () => {
+      if (!synth || !window.SpeechSynthesisUtterance) return;
+      const msg = new SpeechSynthesisUtterance(
+        p
+          ? [t(`zone.${p.zone}`), ...(brief ? [comment(p)] : new Set([...parts(p), p.tip]))]
+              .join(". ")
+              .replace(/\.{2,}/g, ".")
+          : summary,
+      );
+      msg.lang = lang;
+      msg.voice = voices.find((v) => v.voiceURI === uri) ?? voices[0] ?? null;
+      msg.rate = data.prefs.tone === "acolhedor" ? 0.93 : 0.98;
+      synth.speak(msg);
+    };
+    const voice = uri || "pf_dora";
+    const clip =
+      br && (voice === "pf_dora" || voice === "pm_alex") ? clipName(p, brief, example) : null;
+    if (!clip) return native();
+    const a = new Audio("/voices/v1/" + voice + "/" + clip + ".mp3");
+    player.current = a;
+    a.onplaying = () => {
+      if (player.current === a) setPlaying(true);
+    };
+    a.onended = () => {
+      if (player.current === a) {
+        player.current = null;
+        setPlaying(false);
+      }
+    };
+    const fallback = () => {
+      if (player.current === a) {
+        player.current = null;
+        setPlaying(false);
+        native();
+      }
+    };
+    a.onerror = fallback;
+    void a.play().catch(fallback);
   };
   const open = (i: number) => {
     setIndex(i);
@@ -117,22 +159,69 @@ export function useMirrorDetails(
       disabled={!supported}
       aria-pressed={enabled}
       aria-label={!supported ? labels[6] : t(enabled ? "checkin.mute" : "checkin.unmute")}
-      className="grid size-11 shrink-0 place-items-center rounded-full border border-white/40 bg-black/55 text-white shadow-sm backdrop-blur-md disabled:opacity-50"
+      className="mirror-sound grid size-11 shrink-0 place-items-center rounded-full border border-white/40 bg-black/55 text-white shadow-sm backdrop-blur-md disabled:opacity-50"
       onClick={() => {
-        if (enabled) window.speechSynthesis?.cancel();
+        if (enabled) stop();
         else read(p ?? (selected === null ? undefined : points[selected]), chosen, !current);
         updatePrefs({ voice: !enabled });
       }}
     >
-      {enabled && supported ? <Volume2 size={20} /> : <VolumeX size={20} />}
+      {enabled && supported ? (
+        playing ? (
+          <span aria-hidden className="voice-wave">
+            <i />
+            <i />
+            <i />
+            <i />
+          </span>
+        ) : (
+          <Volume2 size={20} />
+        )
+      ) : (
+        <VolumeX size={20} />
+      )}
     </button>
   );
+  const pickVoice = (uri: string) => {
+    choose(uri);
+    try {
+      localStorage.setItem(storage, uri);
+    } catch {
+      /* temporary choice */
+    }
+  };
+  const voicePicker = (p?: SavedHotspot) =>
+    br && p ? (
+      <div
+        role="group"
+        aria-label="Voz do espelho"
+        className="my-4 flex items-center justify-between gap-2 rounded-3xl border border-primary/15 bg-gradient-to-r from-secondary to-card px-4 py-2"
+      >
+        <span className="text-sm font-semibold">Voz do espelho</span>
+        <div className="flex gap-1">
+          {(["pf_dora", "pm_alex"] as const).map((v) => (
+            <button
+              type="button"
+              key={v}
+              aria-pressed={(chosen || "pf_dora") === v}
+              onClick={() => {
+                pickVoice(v);
+                if (enabled) read(p, v, true);
+              }}
+              className="min-h-11 rounded-full px-4 text-sm font-semibold text-primary transition-colors aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:shadow-sm"
+            >
+              {v === "pf_dora" ? "Dora" : "Alex"}
+            </button>
+          ))}
+        </div>
+      </div>
+    ) : null;
   const popup = (
     <Dialog
       open={!!current}
       onOpenChange={(o) => {
         if (!o) {
-          window.speechSynthesis?.cancel();
+          stop();
           setIndex(null);
         }
       }}
@@ -177,19 +266,29 @@ export function useMirrorDetails(
               {labels[4]}
               <select
                 className="min-h-11 w-full min-w-0 max-w-full rounded-xl border bg-card px-2 text-sm"
-                value={voices.some((v) => v.voiceURI === chosen) ? chosen : ""}
+                value={
+                  voices.some((v) => v.voiceURI === chosen) ||
+                  ["pm_alex", "pf_dora", "device"].includes(chosen)
+                    ? chosen
+                    : br
+                      ? "pf_dora"
+                      : ""
+                }
                 onChange={(e) => {
                   const uri = e.target.value;
-                  choose(uri);
-                  try {
-                    localStorage.setItem(storage, uri);
-                  } catch {
-                    /* temporary choice */
-                  }
+                  pickVoice(uri);
                   if (enabled) read(current, uri);
                 }}
               >
-                <option value="">{labels[5]}</option>
+                {br ? (
+                  <>
+                    <option value="pf_dora">Dora · Mylumire</option>
+                    <option value="pm_alex">Alex · Mylumire</option>
+                    <option value="device">Automática do aparelho</option>
+                  </>
+                ) : (
+                  <option value="">{labels[5]}</option>
+                )}
                 {voices.map((v) => (
                   <option key={v.voiceURI} value={v.voiceURI}>
                     {v.name}
@@ -218,9 +317,10 @@ export function useMirrorDetails(
         />
       </svg>
       <div
-        style={{bottom:"1rem"}}
+        key={p.id}
+        style={{ bottom: "1rem" }}
         className={
-          "absolute z-20 w-[min(85%,17rem)] flex items-center gap-2 rounded-2xl border border-white/65 bg-white/75 py-2 pl-3 pr-1 text-left text-sm text-slate-900 shadow-lg backdrop-blur-lg " +
+          "mirror-note absolute z-20 w-[min(85%,17rem)] flex items-center gap-2 rounded-2xl border border-white/65 bg-white/75 py-2 pl-3 pr-1 text-left text-sm text-slate-900 shadow-lg backdrop-blur-lg " +
           (p.x > 0.5 ? "left-2" : "right-2")
         }
       >
@@ -241,5 +341,5 @@ export function useMirrorDetails(
       </div>
     </>
   );
-  return { open, select, selected, sound, popup, preview };
+  return { open, select, selected, sound, popup, preview, voicePicker };
 }

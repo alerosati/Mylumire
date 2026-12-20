@@ -232,7 +232,8 @@ export function PersonalMirror({
         </div>
       ) : (
         <>
-          <div className="mt-4 flex items-center justify-between">
+          {details.voicePicker(point)}
+          <div className="my-3 flex items-center justify-between">
             <h2 className="font-semibold">{t("mirror.regions")}</h2>
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -240,8 +241,8 @@ export function PersonalMirror({
               <Button
                 className="min-h-11 rounded-full px-3"
                 key={p.id}
-                aria-pressed={i === active}
-                variant={i === active ? "default" : "secondary"}
+                aria-pressed={i === details.selected}
+                variant={i === details.selected ? "default" : "secondary"}
                 onClick={() => select(i)}
               >
                 {t(`zone.${p.zone}`)}

@@ -71,7 +71,7 @@ export function FaceLabels({
               ? Math.max(0.315, Math.min(0.43, p.x - 0.065))
               : Math.min(0.685, Math.max(0.57, p.x + 0.065));
             return (
-              <div key={p.id}>
+              <div key={p.id} className="mirror-label">
                 <svg aria-hidden="true" className="pointer-events-none absolute inset-0 size-full">
                   <line
                     x1={p.x * 100 + "%"}
@@ -103,6 +103,7 @@ export function FaceLabels({
                 <button
                   type="button"
                   onClick={() => select(i)}
+                  aria-pressed={i === selected}
                   className="pin-label absolute -translate-y-1/2"
                   style={{
                     top: y * 100 + "%",

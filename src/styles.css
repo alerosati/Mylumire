@@ -347,3 +347,21 @@
   background: #fffaf0ec;
 }
 .glass-pin:focus-visible { outline: 2px solid white; }
+
+.voice-wave {display:flex;align-items:center;gap:3px;height:22px}
+.voice-wave i {height:16px;width:3px;background:currentColor;border-radius:9px;animation:voice-level .75s ease-in-out infinite alternate}
+.voice-wave i:nth-child(2){height:22px;animation-delay:-.55s}
+.voice-wave i:nth-child(3){height:18px;animation-delay:-.22s}
+.voice-wave i:nth-child(4){height:12px;animation-delay:-.44s}
+@keyframes voice-level{from{transform:scaleY(.27)}to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.voice-wave i{animation:none}}
+
+.mirror-label .pin-label[aria-pressed="true"] {background: #e1f6eeeb;box-shadow: 0 0 0 1px #ffffffb8,0 3px 16px #1b514338;}
+.mirror-sound:has(.voice-wave){background:#264f48df;box-shadow:0 0 0 4px #f4fff82e;}
+@media (prefers-reduced-motion: no-preference) {
+ .mirror-note {animation: mirror-reveal .24s ease-out both;}
+ .mirror-label {animation: mirror-reveal .38s ease-out both;}
+ .mirror-label:nth-of-type(2n){animation-delay:.08s}
+ .mirror-label:nth-of-type(3n){animation-delay:.16s}
+ @keyframes mirror-reveal {from {opacity:0} to {opacity:1}}
+}

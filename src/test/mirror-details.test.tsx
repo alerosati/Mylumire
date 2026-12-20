@@ -30,9 +30,11 @@ function Sample() {
 }
 afterEach(() => {
   cleanup();
+  localStorage.clear();
   vi.unstubAllGlobals();
 });
 it("opens full details, reads on touch, allows switching and respects mute", () => {
+  localStorage.setItem("mylumire.narration.v1.pt-BR", "device");
   const speak = vi.fn(),
     cancel = vi.fn();
   vi.stubGlobal("speechSynthesis", { speak, cancel, getVoices: () => [] });
@@ -67,4 +69,28 @@ it("prefers natural Brazilian voices", () => {
 });
 it("has three distinct sections for every region", () => {
   for (const zone of FACE_ZONES) expect(new Set(styleGuide(zone, "work")).size).toBe(3);
+});
+
+it("plays the local short recording and stops it before opening the full narration", () => {
+  const play = vi.fn().mockResolvedValue(undefined),
+    pause = vi.fn();
+  const urls: string[] = [];
+  vi.stubGlobal(
+    "Audio",
+    class {
+      play = play;
+      pause = pause;
+      constructor(src: string) {
+        urls.push(src);
+      }
+    },
+  );
+  render(<Sample />);
+  fireEvent.click(screen.getByText("pin"));
+  expect(urls[0]).toBe("/voices/v1/pf_dora/cabelo_raiz-short.mp3");
+  fireEvent.click(screen.getByRole("button", { name: "Ver detalhes" }));
+  expect(pause).toHaveBeenCalledTimes(1);
+  expect(urls[1]).toBe("/voices/v1/pf_dora/ex-cabelo.mp3");
+  fireEvent.change(screen.getByRole("combobox"), { target: { value: "pm_alex" } });
+  expect(urls[2]).toBe("/voices/v1/pm_alex/ex-cabelo.mp3");
 });

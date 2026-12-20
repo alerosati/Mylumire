@@ -22,3 +22,9 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## Narração em português brasileiro
+
+Os MP3 em `public/voices/v1` foram sintetizados localmente com [Kokoro‑82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0), vozes pf_dora e pm_alex, usando [Kokoro ONNX v1.0 int8](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0), kokoro-onnx 0.6.1 e lameenc 1.9.0. O aplicativo carrega os áudios por demanda. O modelo não integra o pacote web.
+
+Ao editar os textos de comments.ts, style.ts ou demo-data.ts, regenere os clipes correspondentes nas duas vozes e versione o caminho em MirrorDetails.tsx. Cada voz inclui dez resumos, dez orientações completas, quatro alternativas de cabelo, quatro pontos de exemplo e a introdução do exemplo. Use apenas textos públicos e genéricos para gerar os arquivos. Outros idiomas, falhas de reprodução e textos dinâmicos usam a síntese do navegador quando disponível.

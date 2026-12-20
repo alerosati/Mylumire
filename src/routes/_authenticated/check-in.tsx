@@ -126,6 +126,7 @@ function CheckIn() {
         {details.selected !== null &&
           details.preview(EXAMPLE_CHECKIN.hotspots[details.selected]!, details.selected)}
       </figure>
+      {details.voicePicker(EXAMPLE_CHECKIN.hotspots[details.selected ?? 0])}
       <p className="mt-2 text-center text-xs text-muted-foreground">
         {t("checkin.exampleNote")} {t("checkin.tapHint")}
       </p>
