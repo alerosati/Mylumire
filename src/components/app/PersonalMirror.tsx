@@ -49,7 +49,7 @@ export function PersonalMirror({
     };
   }, []);
   const select = (i: number) => {
-    details.open(i);
+    details.select(i);
   };
   const guide = () => {
     const points = routine(goal, beard, shot.pins, t, prefs.focus).map((p) => {
@@ -150,7 +150,7 @@ export function PersonalMirror({
             {plan.points.map((p, i) => (
               <button
                 key={p.id}
-                aria-haspopup="dialog"
+
                 onClick={() => select(i)}
                 aria-pressed={i === active}
                 aria-label={t(`zone.${p.zone}`)}
@@ -237,7 +237,7 @@ export function PersonalMirror({
           <SoftCard className="mt-4 space-y-3">
             <p className="font-semibold">{point.title}</p>
             <p aria-live="polite">{point.tip}</p>
-            <Button variant="secondary" onClick={() => select(active)}>
+            <Button variant="secondary" onClick={() => details.open(active)}>
               {t("checkin.steps")}
               <ChevronRight />
             </Button>{" "}

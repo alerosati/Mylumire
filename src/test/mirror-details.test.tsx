@@ -21,7 +21,9 @@ function Sample() {
   return (
     <>
       {details.sound()}
-      <button onClick={() => details.open(0)}>pin</button>
+      <button onClick={() => details.select(0)}>pin</button>
+      {details.selected !== null &&
+        details.preview(EXAMPLE_CHECKIN.hotspots[details.selected]!, details.selected)}
       {details.popup}
     </>
   );
@@ -42,13 +44,17 @@ it("opens full details, reads on touch, allows switching and respects mute", () 
   );
   render(<Sample />);
   fireEvent.click(screen.getByText("pin"));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.getByText(/Teste uma risca lateral/)).toBeTruthy();
+  expect(speak.mock.calls[0]?.[0].text).not.toContain("camadas longas");
+  fireEvent.click(screen.getByRole("button", { name: "Ver detalhes" }));
   expect(screen.getByRole("dialog")).toBeTruthy();
-  expect(speak.mock.calls[0]?.[0].text).toContain("camadas longas");
+  expect(speak.mock.calls[1]?.[0].text).toContain("camadas longas");
   fireEvent.click(screen.getByRole("button", { name: "zone.olhos" }));
-  expect(speak).toHaveBeenCalledTimes(2);
+  expect(speak).toHaveBeenCalledTimes(3);
   fireEvent.click(screen.getByRole("button", { name: "checkin.mute" }));
   fireEvent.click(screen.getByRole("button", { name: "zone.bochechas" }));
-  expect(speak).toHaveBeenCalledTimes(2);
+  expect(speak).toHaveBeenCalledTimes(3);
   expect(cancel).toHaveBeenCalled();
 });
 it("prefers natural Brazilian voices", () => {

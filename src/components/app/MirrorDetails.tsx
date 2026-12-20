@@ -6,6 +6,18 @@ import { Dialog, DialogTitle, DialogDescription, DialogContent } from "@/compone
 import type { SavedHotspot } from "@/lib/store";
 import { rankedVoices, styleGuide } from "@/lib/mirror/style";
 
+const comments: Record<SavedHotspot["zone"], string> = {
+  mandibula: "Prenda uma lateral para destacar o contorno.",
+  cabelo_raiz: "Teste uma risca lateral para mudar o volume.",
+  olhos: "Um traço suave realça o canto externo.",
+  sobrancelhas: "Penteie os fios seguindo o arco natural.",
+  cilios: "Separe os fios para um efeito de leque.",
+  testa_zona_t: "Suavize o brilho só no centro da testa.",
+  labios: "Experimente um toque de cor no centro.",
+  barba: "Penteie os fios no sentido do crescimento.",
+  bochechas: "Esfume a cor em direção às têmporas.",
+  nariz: "Suavize o excesso de produto nas laterais.",
+};
 export function useMirrorDetails(
   points: SavedHotspot[],
   summary: string,
@@ -69,13 +81,22 @@ export function useMirrorDetails(
   }, [lang, storage]);
   const parts = (p: SavedHotspot) =>
     example && pt ? [...styleGuide(p.zone, "routine"), ...p.steps] : p.steps;
-  const read = (p?: SavedHotspot, uri = chosen) => {
+  const [selected, setSelected] = useState<number | null>(null);
+  const comment = (p: SavedHotspot) => (pt ? comments[p.zone] : p.tip);
+  const select = (i: number) => {
+    setSelected(i);
+    onSelect?.(i);
+    if (enabled) read(points[i], chosen, true);
+  };
+  const read = (p?: SavedHotspot, uri = chosen, brief = false) => {
     if (!supported) return;
     const synth = window.speechSynthesis;
     synth.cancel();
     const msg = new SpeechSynthesisUtterance(
       p
-        ? [t(`zone.${p.zone}`), ...new Set([...parts(p), p.tip])].join(". ").replace(/\.{2,}/g, ".")
+        ? [t(`zone.${p.zone}`), ...(brief ? [comment(p)] : new Set([...parts(p), p.tip]))]
+            .join(". ")
+            .replace(/\.{2,}/g, ".")
         : summary,
     );
     msg.lang = lang;
@@ -85,6 +106,7 @@ export function useMirrorDetails(
   };
   const open = (i: number) => {
     setIndex(i);
+    setSelected(i);
     onSelect?.(i);
     if (enabled) read(points[i]);
   };
@@ -98,7 +120,7 @@ export function useMirrorDetails(
       className="grid size-11 shrink-0 place-items-center rounded-full border border-white/40 bg-black/55 text-white shadow-sm backdrop-blur-md disabled:opacity-50"
       onClick={() => {
         if (enabled) window.speechSynthesis?.cancel();
-        else read(p);
+        else read(p ?? (selected === null ? undefined : points[selected]), chosen, !current);
         updatePrefs({ voice: !enabled });
       }}
     >
@@ -195,23 +217,29 @@ export function useMirrorDetails(
           strokeWidth="1.3"
         />
       </svg>
-      <button
-        type="button"
-        aria-haspopup="dialog"
-        onClick={() => open(i)}
+      <div
         style={p.y > 0.65 ? { top: "3.6rem" } : { bottom: ".6rem" }}
         className={
-          "absolute z-20 max-w-[48%] flex items-center gap-2 rounded-2xl border border-white/65 bg-white/65 p-3 text-left text-sm text-slate-900 shadow-lg backdrop-blur-lg " +
+          "absolute z-20 w-[min(85%,17rem)] flex items-center gap-2 rounded-2xl border border-white/65 bg-white/75 py-2 pl-3 pr-1 text-left text-sm text-slate-900 shadow-lg backdrop-blur-lg " +
           (p.x > 0.5 ? "left-2" : "right-2")
         }
       >
-        <span className="flex-1">
-          <strong className="line-clamp-1">{p.title}</strong>
-          <span className="block text-xs">{labels[3]}</span>
+        <span aria-live="polite" className="flex-1">
+          <strong className="block">{t(`zone.${p.zone}`)}</strong>
+          <span className="block text-xs leading-snug">{comment(p)}</span>
         </span>
-        <ChevronRight size={18} />
-      </button>
+        <button
+          type="button"
+          aria-label={labels[3]}
+          title={labels[3]}
+          aria-haspopup="dialog"
+          onClick={() => open(i)}
+          className="grid size-11 shrink-0 place-items-center rounded-full bg-white/60 text-primary shadow-sm focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <ChevronRight size={21} aria-hidden />
+        </button>
+      </div>
     </>
   );
-  return { open, sound, popup, preview, read };
+  return { open, select, selected, sound, popup, preview };
 }

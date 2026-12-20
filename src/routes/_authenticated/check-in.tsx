@@ -103,9 +103,9 @@ function CheckIn() {
               key={h.id}
               type="button"
               aria-label={label + " – " + h.title}
-              aria-haspopup="dialog"
+              aria-pressed={details.selected === i}
               onClick={() => {
-                details.open(i);
+                details.select(i);
               }}
               className="glass-pin"
               data-side={left ? "left" : "right"}
@@ -123,6 +123,8 @@ function CheckIn() {
             </button>
           );
         })}
+        {details.selected !== null &&
+          details.preview(EXAMPLE_CHECKIN.hotspots[details.selected]!, details.selected)}
       </figure>
       <p className="mt-2 text-center text-xs text-muted-foreground">
         {t("checkin.exampleNote")} {t("checkin.tapHint")}
