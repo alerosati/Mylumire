@@ -9,7 +9,9 @@ export const ZONE_LABELS: Record<FaceZone, string> = {
   labios: "Lábios",
   sobrancelhas: "Sobrancelhas",
   cilios: "Cílios",
-  barba: "Barba", nariz: "Nariz", mandibula: "Mandíbula",
+  barba: "Barba",
+  nariz: "Nariz",
+  mandibula: "Mandíbula",
   cabelo_raiz: "Cabelo e raiz",
 };
 
@@ -25,6 +27,19 @@ export const EXAMPLE_CHECKIN: {
   summary:
     "Três pequenos cuidados para hoje: refrescar a zona T, descansar a região dos olhos e hidratar as bochechas. Cada um leva até dois minutos.",
   hotspots: [
+    {
+      id: "ex-cabelo",
+      zone: "cabelo_raiz",
+      x: 0.46,
+      y: 0.16,
+      title: "Movimento no cabelo",
+      observation: "Volume no topo",
+      tip: "Teste uma lateral presa para destacar a textura no topo.",
+      steps: [
+        "Separe uma mecha lateral e prenda sem apertar.",
+        "Solte alguns fios na frente e compare os dois acabamentos.",
+      ],
+    },
     {
       id: "ex-testa",
       zone: "testa_zona_t",
@@ -79,7 +94,12 @@ export const EXAMPLE_CHECKIN: {
 export const GUIDE_ROUTINE = [
   { id: "limpeza", title: "Limpeza", detail: "Sabonete suave, de manhã e à noite.", minutes: 2 },
   { id: "hidratacao", title: "Hidratação", detail: "Sérum leve e creme hidratante.", minutes: 2 },
-  { id: "protecao", title: "Proteção solar", detail: "Protetor todos os dias, mesmo em casa.", minutes: 1 },
+  {
+    id: "protecao",
+    title: "Proteção solar",
+    detail: "Protetor todos os dias, mesmo em casa.",
+    minutes: 1,
+  },
 ] as const;
 
 export const GUIDE_PROCEDURES = [

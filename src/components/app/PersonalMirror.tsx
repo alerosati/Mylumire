@@ -1,6 +1,8 @@
+import { useMirrorDetails } from "./MirrorDetails";
+import { styleGuide } from "@/lib/mirror/style";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { BellPlus, Check, RotateCcw, Volume2, VolumeX, ChevronDown } from "lucide-react";
+import { BellPlus, Check, RotateCcw, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
 import { useApp } from "@/hooks/use-app";
 import { getSupabase } from "@/lib/supabase";
@@ -22,7 +24,7 @@ export function PersonalMirror({
   url: string;
   retake: () => void;
 }) {
-  const { t, session, data, locale, saveEntry, addReminder, updatePrefs } = useApp();
+  const { t, session, data, locale, saveEntry, addReminder } = useApp();
   const navigate = useNavigate();
   const [goal, setGoal] = useState<Goal>("routine");
   const [beard, setBeard] = useState(false);
@@ -32,10 +34,10 @@ export function PersonalMirror({
     null,
   );
   const [active, setActive] = useState(0);
-  const [steps, setSteps] = useState(false);
+
   const [done, setDone] = useState<string[]>([]);
   const [time, setTime] = useState("08:00");
-  const [speaking, setSpeaking] = useState(false);
+  const details = useMirrorDetails(plan?.points ?? [], plan?.summary ?? "", false, setActive);
   const live = useRef(true);
   const { prefs } = data;
   const point = plan?.points[active];
@@ -47,27 +49,14 @@ export function PersonalMirror({
     };
   }, []);
   const select = (i: number) => {
-    window.speechSynthesis?.cancel();
-    setSpeaking(false);
-    setActive(i);
-    setSteps(false);
-  };
-  const listen = () => {
-    if (speaking) {
-      window.speechSynthesis.cancel();
-      setSpeaking(false);
-      return;
-    }
-    if (!point || !window.speechSynthesis) return;
-    const msg = new SpeechSynthesisUtterance(point.steps.join(". "));
-    msg.lang = locale === "en" ? "en-US" : locale;
-    msg.rate = prefs.tone === "acolhedor" ? 0.88 : prefs.tone === "bem_humorado" ? 1.06 : 1;
-    msg.onend = msg.onerror = () => setSpeaking(false);
-    setSpeaking(true);
-    window.speechSynthesis.speak(msg);
+    details.open(i);
   };
   const guide = () => {
-    const points = routine(goal, beard, shot.pins, t, prefs.focus);
+    const points = routine(goal, beard, shot.pins, t, prefs.focus).map((p) => {
+      if (!locale.startsWith("pt")) return p;
+      const steps = styleGuide(p.zone, goal);
+      return { ...p, steps, tip: steps[2]! };
+    });
     setPlan({
       points,
       summary:
@@ -157,15 +146,17 @@ export function PersonalMirror({
             <figcaption className="absolute left-4 top-4 rounded-full bg-scrim px-3 py-1 text-xs text-white">
               {plan.ai ? "IA" : t("mirror.guided")} · {active + 1}/{plan.points.length}
             </figcaption>
+            <div className="absolute top-3 right-3 z-30">{details.sound(point)}</div>
             {plan.points.map((p, i) => (
               <button
                 key={p.id}
+                aria-haspopup="dialog"
                 onClick={() => select(i)}
                 aria-pressed={i === active}
                 aria-label={t(`zone.${p.zone}`)}
                 className={
                   "absolute grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full " +
-                  (i === active ? "z-10" : "")
+                  (i === active ? "z-30" : "")
                 }
                 style={{ left: p.x * 100 + "%", top: p.y * 100 + "%" }}
               >
@@ -178,18 +169,11 @@ export function PersonalMirror({
                 />
               </button>
             ))}
-            <div
-              className={
-                "absolute inset-x-3 rounded-2xl border border-white/65 bg-white/80 p-3 text-sm leading-snug text-foreground shadow-lg backdrop-blur-md " +
-                (point.y > 0.65 ? "top-14" : "bottom-3")
-              }
-            >
-              <strong className="block">{point.title}</strong>
-              <span className="line-clamp-3">{point.tip}</span>
-            </div>
+            {details.preview(point, active)}
           </>
         )}
       </figure>
+      {details.popup}
       {!plan || !point ? (
         <div className="mt-5 space-y-4">
           <fieldset>
@@ -236,18 +220,6 @@ export function PersonalMirror({
         <>
           <div className="mt-4 flex items-center justify-between">
             <h2 className="font-semibold">{t("mirror.regions")}</h2>
-            <Button
-              size="icon-touch"
-              variant="ghost"
-              aria-label={t(prefs.voice ? "checkin.mute" : "checkin.unmute")}
-              onClick={() => {
-                window.speechSynthesis?.cancel();
-                setSpeaking(false);
-                updatePrefs({ voice: !prefs.voice });
-              }}
-            >
-              {prefs.voice ? <Volume2 /> : <VolumeX />}
-            </Button>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {plan.points.map((p, i) => (
@@ -265,23 +237,10 @@ export function PersonalMirror({
           <SoftCard className="mt-4 space-y-3">
             <p className="font-semibold">{point.title}</p>
             <p aria-live="polite">{point.tip}</p>
-            <div className="flex flex-wrap gap-2">
-              <Button variant="secondary" aria-expanded={steps} onClick={() => setSteps(!steps)}>
-                {t("checkin.steps")} <ChevronDown />
-              </Button>
-              {prefs.voice && typeof speechSynthesis !== "undefined" && (
-                <Button variant="ghost" onClick={listen}>
-                  {speaking ? t("checkin.stop") : t("checkin.listen")}
-                </Button>
-              )}
-            </div>
-            {steps && (
-              <ol className="list-decimal space-y-2 pl-5">
-                {point.steps.map((s, i) => (
-                  <li key={i}>{s}</li>
-                ))}
-              </ol>
-            )}
+            <Button variant="secondary" onClick={() => select(active)}>
+              {t("checkin.steps")}
+              <ChevronRight />
+            </Button>{" "}
             <div className="flex flex-wrap items-center gap-2 border-t pt-3">
               <input
                 className="min-h-11 rounded-xl bg-muted px-2"
