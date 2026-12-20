@@ -2,7 +2,7 @@ import { LocalPhotos } from "@/components/app/LocalPhotos";
 import { BackButton } from "@/components/app/BackButton";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { enUS, es, pt, ptBR } from "date-fns/locale";
+import { enUS, es, ptBR } from "date-fns/locale";
 import { Plus, Trash2 } from "lucide-react";
 import { FaceIllustration } from "@/components/app/FaceIllustration";
 import { Screen, SoftCard } from "@/components/app/Screen";
@@ -37,12 +37,10 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
   component: Diario,
 });
 
-const DATE_LOCALES = { "pt-BR": ptBR, "pt-PT": pt, en: enUS, "es-ES": es, "es-419": es } as const;
+const DATE_LOCALES = { "pt-BR": ptBR, en: enUS, "es-419": es } as const;
 const INTL: Record<Locale, string> = {
   "pt-BR": "pt-BR",
-  "pt-PT": "pt-PT",
   en: "en-US",
-  "es-ES": "es-ES",
   "es-419": "es-419",
 };
 const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString();

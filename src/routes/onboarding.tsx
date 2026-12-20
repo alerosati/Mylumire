@@ -17,7 +17,11 @@ import { toggleOption, TONE_OPTIONS, type Focus, type SkinType, type Tone } from
 import { Choice, Preferences } from "@/components/app/Preferences";
 
 export const Route = createFileRoute("/onboarding")({
-  head: () => pageHead("Primeiros passos", "Configure o seu espelho de autocuidado Mylumire em menos de um minuto."),
+  head: () =>
+    pageHead(
+      "Primeiros passos",
+      "Configure o seu espelho de autocuidado Mylumire em menos de um minuto.",
+    ),
   component: Onboarding,
 });
 
@@ -41,8 +45,12 @@ function Onboarding() {
   if (!ready || !session || data.prefs.onboarded) return <Splash />;
 
   const suggestions: MessageKey[] = ["onb.intentFresh", "onb.intentEvent", "onb.intentWork"];
-  const fullIntent = [intent.trim(), ...goals.map(k => t(k))].filter(Boolean).join(" · ");
-  const canContinue = step === 1 || (step === 2 && fullIntent.length <= 200) || (step === 3 && focus.length > 0 && skin.length > 0) || (step === 4 && tone !== null);
+  const fullIntent = [intent.trim(), ...goals.map((k) => t(k))].filter(Boolean).join(" · ");
+  const canContinue =
+    step === 1 ||
+    (step === 2 && fullIntent.length <= 200) ||
+    (step === 3 && focus.length > 0 && skin.length > 0) ||
+    (step === 4 && tone !== null);
 
   const finish = () => {
     updatePrefs({
@@ -58,10 +66,17 @@ function Onboarding() {
 
   return (
     <Screen nav={false} className="flex min-h-dvh flex-col">
-      <div className="flex items-center gap-3 pt-2"><BackButton onBack={() => step > 1 ? setStep(step - 1) : void signOut()} /><div className="flex-1">
-        <p className="text-xs font-medium text-muted-foreground">{t("onb.step", { n: step })}</p>
-        <Progress value={step * 25} className="mt-2 h-1.5" aria-label={t("onb.step", { n: step })} />
-      </div></div>
+      <div className="flex items-center gap-3 pt-2">
+        <BackButton onBack={() => (step > 1 ? setStep(step - 1) : void signOut())} />
+        <div className="flex-1">
+          <p className="text-xs font-medium text-muted-foreground">{t("onb.step", { n: step })}</p>
+          <Progress
+            value={step * 25}
+            className="mt-2 h-1.5"
+            aria-label={t("onb.step", { n: step })}
+          />
+        </div>
+      </div>
 
       <div className="flex-1 py-6">
         {step === 1 ? (
@@ -76,10 +91,19 @@ function Onboarding() {
                 <ShieldCheck className="size-5 text-brand" aria-hidden />
                 {t("onb.selfieTitle")}
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t("onb.selfieText")}</p>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                {t("onb.selfieText")}
+              </p>
               <div className="mt-4 flex min-h-11 items-start gap-3">
-                <Checkbox id="consent" className="mt-0.5 size-6" checked={consent} onCheckedChange={(v) => setConsent(v === true)} />
-                <Label htmlFor="consent" className="text-sm font-medium leading-relaxed">{t("onb.consent")}</Label>
+                <Checkbox
+                  id="consent"
+                  className="mt-0.5 size-6"
+                  checked={consent}
+                  onCheckedChange={(v) => setConsent(v === true)}
+                />
+                <Label htmlFor="consent" className="text-sm font-medium leading-relaxed">
+                  {t("onb.consent")}
+                </Label>
               </div>
               <p className="mt-2 text-xs text-muted-foreground">{t("onb.consentLater")}</p>
             </SoftCard>
@@ -90,12 +114,33 @@ function Onboarding() {
           <div className="space-y-4">
             <h1 className="text-2xl font-semibold">{t("onb.intentTitle")}</h1>
             <p className="text-muted-foreground">{t("onb.intentText")}</p>
-            <Label htmlFor="intent" className="sr-only">{t("onb.intentTitle")}</Label>
-            <Textarea id="intent" rows={3} maxLength={200} value={intent} onChange={(e) => setIntent(e.target.value)} placeholder={t("onb.intentPlaceholder")} className="rounded-2xl bg-card text-base" />
-            <p aria-live="polite" className={fullIntent.length > 200 ? "text-destructive" : "text-muted-foreground"}>{fullIntent.length} / 200</p>
+            <Label htmlFor="intent" className="sr-only">
+              {t("onb.intentTitle")}
+            </Label>
+            <Textarea
+              id="intent"
+              rows={3}
+              maxLength={200}
+              value={intent}
+              onChange={(e) => setIntent(e.target.value)}
+              placeholder={t("onb.intentPlaceholder")}
+              className="rounded-2xl bg-card text-base"
+            />
+            <p
+              aria-live="polite"
+              className={fullIntent.length > 200 ? "text-destructive" : "text-muted-foreground"}
+            >
+              {fullIntent.length} / 200
+            </p>
             <div className="flex flex-wrap gap-2">
               {suggestions.map((key) => (
-                <Choice key={key} selected={goals.includes(key)} onSelect={() => setGoals(toggleOption(goals, key))}>{t(key)}</Choice>
+                <Choice
+                  key={key}
+                  selected={goals.includes(key)}
+                  onSelect={() => setGoals(toggleOption(goals, key))}
+                >
+                  {t(key)}
+                </Choice>
               ))}
             </div>
           </div>
@@ -103,7 +148,7 @@ function Onboarding() {
 
         {step === 3 ? (
           <div className="space-y-6">
-<Preferences focus={focus} skin={skin} setFocus={setFocus} setSkin={setSkin} />
+            <Preferences focus={focus} skin={skin} setFocus={setFocus} setSkin={setSkin} />
           </div>
         ) : null}
 
@@ -113,7 +158,15 @@ function Onboarding() {
               <legend className="font-display text-2xl font-semibold">{t("onb.toneTitle")}</legend>
               <div className="mt-4 grid gap-2">
                 {TONE_OPTIONS.map((o) => (
-                  <Choice key={o} selected={tone === o} onSelect={() => setTone(o)}>{t(`tone.${o}`)}</Choice>
+                  <Choice
+                    key={o}
+                    selected={tone === o}
+                    onSelect={() => {
+                      if (o !== "sem_filtro" || window.confirm(t("tone.warning"))) setTone(o);
+                    }}
+                  >
+                    {t(`tone.${o}`)}
+                  </Choice>
                 ))}
               </div>
             </fieldset>
@@ -127,9 +180,16 @@ function Onboarding() {
 
       <div className="flex gap-3 pb-2">
         {step > 1 ? (
-          <Button variant="outline" size="touch" onClick={() => setStep(step - 1)}>{t("common.back")}</Button>
+          <Button variant="outline" size="touch" onClick={() => setStep(step - 1)}>
+            {t("common.back")}
+          </Button>
         ) : null}
-        <Button size="touch" className="flex-1" disabled={!canContinue} onClick={() => (step < 4 ? setStep(step + 1) : finish())}>
+        <Button
+          size="touch"
+          className="flex-1"
+          disabled={!canContinue}
+          onClick={() => (step < 4 ? setStep(step + 1) : finish())}
+        >
           {step < 4 ? t("common.continue") : t("onb.finish")}
         </Button>
       </div>

@@ -38,6 +38,7 @@ export function mapAnalysis(result: AnalysisResponse, pins: Pins): SavedHotspot[
   return result.hotspots.map((h, index) => ({
     id: String(index),
     zone: h.face_zone,
+    finding: h.finding,
     ...pins[h.face_zone],
     title: h.title,
     tip: h.quick_tip,

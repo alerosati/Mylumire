@@ -6,7 +6,7 @@ import { Dialog, DialogTitle, DialogDescription, DialogContent } from "@/compone
 import type { SavedHotspot } from "@/lib/store";
 import { rankedVoices, styleGuide } from "@/lib/mirror/style";
 
-import { comments } from "@/lib/mirror/comments";
+import { narration, voicesByLocale } from "@/lib/mirror/lines";
 function clipName(p: SavedHotspot | undefined, brief: boolean, example: boolean) {
   if (!p) return example ? "summary" : null;
   if (brief) return p.zone + "-short";
@@ -35,6 +35,8 @@ export function useMirrorDetails(
   const player = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState(false);
   const br = lang === "pt-BR";
+  const available = voicesByLocale[locale];
+  const defaultVoice = available[0][0];
   const stop = () => {
     const a = player.current;
     player.current = null;
@@ -79,7 +81,7 @@ export function useMirrorDetails(
         ];
   useEffect(() => {
     const synth = window.speechSynthesis;
-    if (!br && (!synth || !window.SpeechSynthesisUtterance)) return;
+    if (!window.Audio && !synth) return;
     setSupported(true);
     const refresh = () => setVoices(rankedVoices(synth?.getVoices() ?? [], lang));
     refresh();
@@ -97,7 +99,7 @@ export function useMirrorDetails(
   const parts = (p: SavedHotspot) =>
     example && pt ? [...styleGuide(p.zone, "routine"), ...p.steps] : p.steps;
   const [selected, setSelected] = useState<number | null>(null);
-  const comment = (p: SavedHotspot) => (pt ? comments[p.zone] : p.tip);
+  const comment = (p: SavedHotspot) => narration(p, locale, data.prefs.tone, chosen).line;
   const select = (i: number) => {
     setSelected(i);
     onSelect?.(i);
@@ -121,11 +123,17 @@ export function useMirrorDetails(
       msg.rate = data.prefs.tone === "acolhedor" ? 0.93 : 0.98;
       synth.speak(msg);
     };
-    const voice = uri || "pf_dora";
+    const voice = uri || defaultVoice;
     const clip =
       br && (voice === "pf_dora" || voice === "pm_alex") ? clipName(p, brief, example) : null;
-    if (!clip) return native();
-    const a = new Audio("/voices/v1/" + voice + "/" + clip + ".mp3");
+    const url =
+      p && brief
+        ? narration(p, locale, data.prefs.tone, voice).url
+        : clip
+          ? "/voices/v1/" + voice + "/" + clip + ".mp3"
+          : null;
+    if (!url || !window.Audio) return native();
+    const a = new Audio(url);
     player.current = a;
     a.onplaying = () => {
       if (player.current === a) setPlaying(true);
@@ -150,7 +158,7 @@ export function useMirrorDetails(
     setIndex(i);
     setSelected(i);
     onSelect?.(i);
-    if (enabled) read(points[i]);
+    if (enabled && selected !== i) read(points[i], chosen, true);
   };
   const current = index === null ? undefined : points[index];
   const sound = (p?: SavedHotspot) => (
@@ -162,7 +170,7 @@ export function useMirrorDetails(
       className="mirror-sound grid size-11 shrink-0 place-items-center rounded-full border border-white/40 bg-black/55 text-white shadow-sm backdrop-blur-md disabled:opacity-50"
       onClick={() => {
         if (enabled) stop();
-        else read(p ?? (selected === null ? undefined : points[selected]), chosen, !current);
+        else if (p || selected !== null) read(p ?? points[selected!], chosen, true);
         updatePrefs({ voice: !enabled });
       }}
     >
@@ -191,26 +199,26 @@ export function useMirrorDetails(
     }
   };
   const voicePicker = (p?: SavedHotspot) =>
-    br && p ? (
+    p ? (
       <div
         role="group"
-        aria-label="Voz do espelho"
-        className="my-4 flex items-center justify-between gap-2 rounded-3xl border border-primary/15 bg-gradient-to-r from-secondary to-card px-4 py-2"
+        aria-label={t("voice.picker")}
+        className="my-4 flex flex-wrap items-center justify-between gap-2 rounded-3xl border border-primary/15 bg-gradient-to-r from-secondary to-card px-4 py-2"
       >
-        <span className="text-sm font-semibold">Voz do espelho</span>
+        <span className="text-sm font-semibold">{t("voice.picker")}</span>
         <div className="flex gap-1">
-          {(["pf_dora", "pm_alex"] as const).map((v) => (
+          {available.map(([v, name]) => (
             <button
               type="button"
               key={v}
-              aria-pressed={(chosen || "pf_dora") === v}
+              aria-pressed={(chosen || defaultVoice) === v}
               onClick={() => {
                 pickVoice(v);
                 if (enabled) read(p, v, true);
               }}
               className="min-h-11 rounded-full px-4 text-sm font-semibold text-primary transition-colors aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:shadow-sm"
             >
-              {v === "pf_dora" ? "Dora" : "Alex"}
+              {name}
             </button>
           ))}
         </div>
@@ -248,6 +256,14 @@ export function useMirrorDetails(
               </button>
             ))}
           </div>
+          <div className="space-y-2 rounded-2xl bg-secondary p-3 text-sm">
+            <p>{comment(current)}</p>
+            {enabled && supported && (
+              <button className="min-h-10 font-semibold text-primary" onClick={() => read(current)}>
+                {t("voice.full")}
+              </button>
+            )}
+          </div>
           <div aria-live="polite" className="space-y-3 text-sm leading-relaxed">
             {parts(current).map((line, i) => (
               <div key={i}>
@@ -263,32 +279,28 @@ export function useMirrorDetails(
           </div>
           {supported ? (
             <label className="grid gap-1 text-xs">
-              {labels[4]}
+              {t("voice.picker")}
               <select
                 className="min-h-11 w-full min-w-0 max-w-full rounded-xl border bg-card px-2 text-sm"
                 value={
                   voices.some((v) => v.voiceURI === chosen) ||
-                  ["pm_alex", "pf_dora", "device"].includes(chosen)
+                  chosen === "device" ||
+                  available.some(([id]) => id === chosen)
                     ? chosen
-                    : br
-                      ? "pf_dora"
-                      : ""
+                    : defaultVoice
                 }
                 onChange={(e) => {
                   const uri = e.target.value;
                   pickVoice(uri);
-                  if (enabled) read(current, uri);
+                  if (enabled) read(current, uri, true);
                 }}
               >
-                {br ? (
-                  <>
-                    <option value="pf_dora">Dora · Mylumire</option>
-                    <option value="pm_alex">Alex · Mylumire</option>
-                    <option value="device">Automática do aparelho</option>
-                  </>
-                ) : (
-                  <option value="">{labels[5]}</option>
-                )}
+                {available.map(([id, name]) => (
+                  <option key={id} value={id}>
+                    {name} · Mylumire
+                  </option>
+                ))}
+                <option value="device">{t("voice.auto")}</option>
                 {voices.map((v) => (
                   <option key={v.voiceURI} value={v.voiceURI}>
                     {v.name}

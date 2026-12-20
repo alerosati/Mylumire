@@ -1,8 +1,20 @@
 export const ptBR = {
- "guide.begin":"Seu guia começa no espelho",
- "guide.empty":"Faça um check-in para ver aqui os cuidados das regiões escolhidas. As fotos de exemplo não alteram seu guia.",
- "guide.draft":"Prévia desta sessão. Salve o próximo check-in no Diário para consultar depois.",
- "nav.admin":"Admin",
+  "guide.begin": "Seu guia começa no espelho",
+  "guide.empty":
+    "Faça um check-in para ver aqui os cuidados das regiões escolhidas. As fotos de exemplo não alteram seu guia.",
+  "guide.draft": "Prévia desta sessão. Salve o próximo check-in no Diário para consultar depois.",
+  "nav.admin": "Admin",
+  "tone.warning":
+    "Linguagem adulta e palavrões. Escolha esta opção apenas se tiver 18 anos ou mais.",
+  "voice.picker": "Voz do espelho",
+  "voice.full": "Ouvir detalhes",
+  "voice.auto": "Automática do aparelho",
+  "tone.acolhedor": "Carinhosa",
+  "tone.sofisticado": "Sofisticada",
+  "tone.motivador": "Motivadora",
+  "tone.bem_humorado": "Divertida",
+  "tone.sem_filtro": "Porra Louca · 18+",
+  "tone.direto": "Direta",
   "mirror.gallery": "Escolher foto da galeria",
   "mirror.checking": "Conferindo a foto…",
   "mirror.steady": "Fique assim por um instante",
@@ -14,26 +26,32 @@ export const ptBR = {
   "mirror.natural": "Natural",
   "mirror.rest": "Descanso",
   "mirror.guide": "Explorar meu espelho",
-  "mirror.private": "Os pontos são localizados no aparelho. As dicas são gerais, sem análise por IA ou consumo de créditos.",
+  "mirror.private":
+    "Os pontos são localizados no aparelho. As dicas são gerais, sem análise por IA ou consumo de créditos.",
   "mirror.copy": "Guardar uma cópia desta foto só neste navegador para comparar depois.",
-  "mirror.copyNote": "Quem tiver acesso ao aparelho poderá acessar a cópia. Limpar os dados do navegador apaga a foto.",
+  "mirror.copyNote":
+    "Quem tiver acesso ao aparelho poderá acessar a cópia. Limpar os dados do navegador apaga a foto.",
   "mirror.photoError": "Não foi possível acessar a foto neste aparelho.",
   "mirror.noCopy": "Registro salvo sem a foto. O armazenamento local falhou.",
   "mirror.remove": "Excluir cópia local",
-  "mirror.confirm": "Excluir a cópia desta foto do navegador? O registro de texto permanece no diário.",
+  "mirror.confirm":
+    "Excluir a cópia desta foto do navegador? O registro de texto permanece no diário.",
   "mirror.compare": "Comparar com a anterior",
-  "mirror.compareNote": "A luz e o ângulo podem mudar a aparência. Compare apenas como referência visual.",
+  "mirror.compareNote":
+    "A luz e o ângulo podem mudar a aparência. Compare apenas como referência visual.",
   "mirror.regions": "Explore por região",
   "mirror.remind": "Criar lembrete",
   "mirror.reminded": "Lembrete salvo no diário",
   "mirror.guided": "Rotina guiada",
   "mirror.ai": "Analisar com IA · 1 crédito",
-  "mirror.aiNotice": "Ao analisar, você envia a foto e as preferências ao provedor de IA para esta consulta.",
+  "mirror.aiNotice":
+    "Ao analisar, você envia a foto e as preferências ao provedor de IA para esta consulta.",
   "mirror.failed": "Análise indisponível. Você pode usar a rotina guiada.",
   "mirror.empty": "Sem créditos de análise disponíveis.",
   "mirror.barba": "Incluir cuidados com a barba",
   "mirror.start": "Comece por aqui",
-  "onb.selfieText": "A câmera e a galeria usam o aparelho para localizar os pontos. A foto é descartada ao sair, salvo se você escolher guardar uma cópia local no diário.",
+  "onb.selfieText":
+    "A câmera e a galeria usam o aparelho para localizar os pontos. A foto é descartada ao sair, salvo se você escolher guardar uma cópia local no diário.",
   "zone.testa_zona_t": "Testa",
   "tip.testa_zona_t": "Lave com movimentos leves",
   "step.testa_zona_t": "Seque sem esfregar",
@@ -104,8 +122,10 @@ export const ptBR = {
   "auth.recoverSent": "Se o e-mail estiver cadastrado, o link de redefinição foi enviado.",
   "auth.confirmSent": "Quase lá. Confira seu e-mail e confirme o cadastro para entrar.",
   "auth.demo": "Explorar demonstração",
-  "auth.demoHint": "Sem cadastro. Os dados da demonstração ficam só neste aparelho, separados de contas reais.",
-  "auth.pendingBanner": "Contas ainda não estão disponíveis: a conexão com o servidor Mylumire está pendente. Use a demonstração para conhecer o app.",
+  "auth.demoHint":
+    "Sem cadastro. Os dados da demonstração ficam só neste aparelho, separados de contas reais.",
+  "auth.pendingBanner":
+    "Contas ainda não estão disponíveis: a conexão com o servidor Mylumire está pendente. Use a demonstração para conhecer o app.",
   "auth.errName": "Informe seu nome.",
   "auth.errEmail": "Informe um e-mail válido.",
   "auth.errPassword": "A senha precisa de pelo menos 8 caracteres.",
@@ -118,7 +138,8 @@ export const ptBR = {
   "auth.callback": "Concluindo o acesso…",
   "onb.step": "Passo {n} de 4",
   "onb.welcomeTitle": "Bem-vindo ao seu espelho",
-  "onb.welcomeText": "Você olha, toca em uma área do rosto e escolhe um cuidado de até dois minutos.",
+  "onb.welcomeText":
+    "Você olha, toca em uma área do rosto e escolhe um cuidado de até dois minutos.",
   "onb.selfieTitle": "Como usamos sua selfie",
   "onb.consent": "Autorizo o uso temporário da câmera durante o check-in.",
   "onb.consentLater": "Você pode autorizar depois, antes de abrir a câmera.",
@@ -144,9 +165,6 @@ export const ptBR = {
   "skin.normal": "Normal",
   "skin.sensivel": "Sensível",
   "skin.nao_sei": "Não sei dizer",
-  "tone.bem_humorado": "Bem-humorado",
-  "tone.direto": "Direto",
-  "tone.acolhedor": "Acolhedor",
   "mirror.title": "Espelho",
   "mirror.consentTitle": "Antes de abrir a câmera",
   "mirror.consentCta": "Autorizar e abrir a câmera",
@@ -173,11 +191,14 @@ export const ptBR = {
   "mirror.deniedTitle": "Câmera sem permissão",
   "mirror.deniedText": "Libere o acesso à câmera nas configurações do navegador e tente de novo.",
   "mirror.unavailableTitle": "Câmera indisponível",
-  "mirror.unavailableText": "Não encontramos uma câmera neste aparelho ou ela está em uso por outro app.",
+  "mirror.unavailableText":
+    "Não encontramos uma câmera neste aparelho ou ela está em uso por outro app.",
   "mirror.modelTitle": "Não foi possível preparar o espelho",
-  "mirror.modelText": "A leitura do enquadramento não carregou. Verifique a conexão e tente de novo.",
+  "mirror.modelText":
+    "A leitura do enquadramento não carregou. Verifique a conexão e tente de novo.",
   "mirror.previewTitle": "Sua prévia",
-  "mirror.previewText": "A análise personalizada ainda não está conectada, então nenhuma leitura é feita sobre a sua foto. Ela existe só nesta tela e será descartada ao sair.",
+  "mirror.previewText":
+    "A análise personalizada ainda não está conectada, então nenhuma leitura é feita sobre a sua foto. Ela existe só nesta tela e será descartada ao sair.",
   "mirror.previewAlt": "Prévia local da sua selfie",
   "checkin.title": "Check-in de hoje",
   "checkin.exampleLabel": "Exemplo de check-in",
@@ -213,8 +234,10 @@ export const ptBR = {
   "sync.local": "Dados salvos somente neste aparelho.",
   "sync.saving": "Sincronizando com sua conta…",
   "sync.saved": "Perfil, diário e lembretes sincronizados.",
-  "sync.offline": "Sincronização pendente. Os dados permanecem neste aparelho. Tente entrar novamente quando estiver online.",
-  "sync.clearConfirm": "Apagar os dados deste aparelho e sair? As alterações ainda não sincronizadas serão perdidas. Os dados já sincronizados continuarão na sua conta.",
+  "sync.offline":
+    "Sincronização pendente. Os dados permanecem neste aparelho. Tente entrar novamente quando estiver online.",
+  "sync.clearConfirm":
+    "Apagar os dados deste aparelho e sair? As alterações ainda não sincronizadas serão perdidas. Os dados já sincronizados continuarão na sua conta.",
   "diary.remindersNote": "O envio de avisos ainda não está disponível.",
   "diary.reminderLabel": "Lembrete",
   "diary.reminderTime": "Horário",
@@ -228,7 +251,8 @@ export const ptBR = {
   "guide.procedures": "Procedimentos estéticos",
   "guide.about": "O que é",
   "guide.ask": "O que perguntar",
-  "guide.disclaimer": "Conteúdo apenas informativo. Consulte um dermatologista antes de realizar qualquer procedimento.",
+  "guide.disclaimer":
+    "Conteúdo apenas informativo. Consulte um dermatologista antes de realizar qualquer procedimento.",
   "profile.title": "Perfil",
   "profile.preferences": "Preferências",
   "profile.intent": "Intenção de estilo",
@@ -252,7 +276,8 @@ export const ptBR = {
   "profile.exitDemo": "Sair da demonstração",
   "profile.saved": "Preferências salvas.",
   "gate.title": "Área restrita",
-  "gate.text": "Este painel fica disponível apenas para contas autorizadas e será ativado em uma próxima etapa.",
+  "gate.text":
+    "Este painel fica disponível apenas para contas autorizadas e será ativado em uma próxima etapa.",
   "legal.title": "Termos e privacidade",
 } as const;
 

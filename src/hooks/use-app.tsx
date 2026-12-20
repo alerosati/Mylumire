@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { isRole, type Role } from "@/lib/access";
-import { isLocale, translate, type Locale, type MessageKey } from "@/lib/i18n";
+import { normalizeLocale, translate, type Locale, type MessageKey } from "@/lib/i18n";
 import { getSupabase } from "@/lib/supabase";
 import {
   DEMO_FLAG_KEY,
@@ -109,7 +109,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         let preferred: Locale = "pt-BR";
         try {
           const stored = localStorage.getItem(LOCALE_KEY);
-          if (isLocale(stored)) preferred = stored;
+          preferred = normalizeLocale(stored);
         } catch {
           /* use default */
         }
@@ -133,7 +133,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const next: Session = { mode: "account", userId: user.id, email: user.email ?? null, role };
         sessionRef.current = next;
         cache.current = snapshot.data;
-        language.current = isLocale(snapshot.locale) ? snapshot.locale : preferred;
+        language.current = normalizeLocale(snapshot.locale, preferred);
         saveData(user.id, snapshot.data);
         setLocaleState(language.current);
         setData(snapshot.data);

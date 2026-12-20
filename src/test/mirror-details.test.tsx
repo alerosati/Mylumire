@@ -47,10 +47,12 @@ it("opens full details, reads on touch, allows switching and respects mute", () 
   render(<Sample />);
   fireEvent.click(screen.getByText("pin"));
   expect(screen.queryByRole("dialog")).toBeNull();
-  expect(screen.getByText(/Teste uma risca lateral/)).toBeTruthy();
+  expect(screen.getByText(/Solte uma mecha/)).toBeTruthy();
   expect(speak.mock.calls[0]?.[0].text).not.toContain("camadas longas");
   fireEvent.click(screen.getByRole("button", { name: "Ver detalhes" }));
   expect(screen.getByRole("dialog")).toBeTruthy();
+  expect(speak).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByText("voice.full"));
   expect(speak.mock.calls[1]?.[0].text).toContain("camadas longas");
   fireEvent.click(screen.getByRole("button", { name: "zone.olhos" }));
   expect(speak).toHaveBeenCalledTimes(3);
@@ -87,10 +89,12 @@ it("plays the local short recording and stops it before opening the full narrati
   );
   render(<Sample />);
   fireEvent.click(screen.getByText("pin"));
-  expect(urls[0]).toBe("/voices/v1/pf_dora/cabelo_raiz-short.mp3");
+  expect(urls[0]).toBe("/voices/v2/pf_dora/cabelo_raiz-acolhedor.mp3");
   fireEvent.click(screen.getByRole("button", { name: "Ver detalhes" }));
+  expect(urls).toHaveLength(1);
+  fireEvent.click(screen.getByText("voice.full"));
   expect(pause).toHaveBeenCalledTimes(1);
   expect(urls[1]).toBe("/voices/v1/pf_dora/ex-cabelo.mp3");
   fireEvent.change(screen.getByRole("combobox"), { target: { value: "pm_alex" } });
-  expect(urls[2]).toBe("/voices/v1/pm_alex/ex-cabelo.mp3");
+  expect(urls[2]).toBe("/voices/v2/pm_alex/cabelo_raiz-acolhedor.mp3");
 });

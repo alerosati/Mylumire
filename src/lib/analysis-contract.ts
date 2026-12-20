@@ -9,13 +9,17 @@ export const FACE_ZONES = [
   "labios",
   "sobrancelhas",
   "cilios",
-  "cabelo_raiz", "barba", "nariz", "mandibula",
+  "cabelo_raiz",
+  "barba",
+  "nariz",
+  "mandibula",
 ] as const;
 export type FaceZone = (typeof FACE_ZONES)[number];
 
 export const hotspotSchema = z.object({
   id: z.string().min(1).max(64),
   face_zone: z.enum(FACE_ZONES),
+  finding: z.enum(["aligned", "adjust", "unclear", "custom"]),
   // Coordenadas normalizadas (0 a 1) sobre a imagem enviada, sem espelhamento.
   x: z.number().min(0).max(1),
   y: z.number().min(0).max(1),
@@ -38,12 +42,23 @@ export const ANALYSIS_LIMITS = {
 } as const;
 
 export const analysisRequestSchema = z.object({
-  image_base64: z.string().min(100).max(Math.ceil((ANALYSIS_LIMITS.maxImageBytes * 4) / 3) + 4),
+  image_base64: z
+    .string()
+    .min(100)
+    .max(Math.ceil((ANALYSIS_LIMITS.maxImageBytes * 4) / 3) + 4),
   mime_type: z.enum(["image/webp", "image/jpeg"]),
-  locale: z.enum(["pt-BR", "pt-PT", "en", "es-ES", "es-419"]),
-  focus: z.enum(["pele", "sobrancelhas_cilios", "cabelo", "rotina_completa"]).or(z.enum(["pele", "sobrancelhas_cilios", "cabelo", "rotina_completa"]).array().max(6)).nullable(),
-  skin_type: z.enum(["seca", "oleosa", "mista", "normal", "sensivel", "nao_sei"]).or(z.enum(["seca", "oleosa", "mista", "normal", "sensivel", "nao_sei"]).array().max(6)).nullable(),
-  tone: z.enum(["bem_humorado", "direto", "acolhedor"]).nullable(),
+  locale: z.enum(["pt-BR", "en", "es-419"]),
+  focus: z
+    .enum(["pele", "sobrancelhas_cilios", "cabelo", "rotina_completa"])
+    .or(z.enum(["pele", "sobrancelhas_cilios", "cabelo", "rotina_completa"]).array().max(6))
+    .nullable(),
+  skin_type: z
+    .enum(["seca", "oleosa", "mista", "normal", "sensivel", "nao_sei"])
+    .or(z.enum(["seca", "oleosa", "mista", "normal", "sensivel", "nao_sei"]).array().max(6))
+    .nullable(),
+  tone: z
+    .enum(["bem_humorado", "direto", "acolhedor", "sofisticado", "motivador", "sem_filtro"])
+    .nullable(),
   style_intent: z.string().max(200),
 });
 export type AnalysisRequest = z.infer<typeof analysisRequestSchema>;

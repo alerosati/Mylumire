@@ -4,11 +4,26 @@ import { FACE_ZONES, type FaceZone } from "./analysis-contract";
 
 export type Focus = "pele" | "sobrancelhas_cilios" | "cabelo" | "rotina_completa";
 export type SkinType = "seca" | "oleosa" | "mista" | "normal" | "sensivel" | "nao_sei";
-export type Tone = "bem_humorado" | "direto" | "acolhedor";
+export type Tone =
+  "bem_humorado" | "direto" | "acolhedor" | "sem_filtro" | "motivador" | "sofisticado";
 
 export const FOCUS_OPTIONS: Focus[] = ["pele", "sobrancelhas_cilios", "cabelo", "rotina_completa"];
-export const SKIN_OPTIONS: SkinType[] = ["seca", "oleosa", "mista", "normal", "sensivel", "nao_sei"];
-export const TONE_OPTIONS: Tone[] = ["bem_humorado", "direto", "acolhedor"];
+export const SKIN_OPTIONS: SkinType[] = [
+  "seca",
+  "oleosa",
+  "mista",
+  "normal",
+  "sensivel",
+  "nao_sei",
+];
+export const TONE_OPTIONS: Tone[] = [
+  "acolhedor",
+  "sofisticado",
+  "motivador",
+  "bem_humorado",
+  "direto",
+  "sem_filtro",
+];
 
 export type Prefs = {
   displayName: string;
@@ -22,6 +37,7 @@ export type Prefs = {
 };
 
 export type SavedHotspot = {
+  finding?: "aligned" | "adjust" | "unclear" | "custom";
   id: string;
   zone: FaceZone;
   x: number;
@@ -62,21 +78,28 @@ export function emptyData(): UserData {
 }
 
 const text = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : "");
-const unit = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0);
+const unit = (v: unknown) =>
+  typeof v === "number" && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0;
 const isZone = (v: unknown): v is FaceZone => (FACE_ZONES as readonly unknown[]).includes(v);
 
 /** Reconstrói a entrada campo a campo: só texto, datas e coordenadas sobrevivem. */
 export function sanitizeEntry(input: unknown): DiaryEntry {
   const e = (input ?? {}) as Record<string, unknown>;
   const hotspots = Array.isArray(e["hotspots"]) ? (e["hotspots"] as Record<string, unknown>[]) : [];
-  const checklist = Array.isArray(e["checklist"]) ? (e["checklist"] as Record<string, unknown>[]) : [];
+  const checklist = Array.isArray(e["checklist"])
+    ? (e["checklist"] as Record<string, unknown>[])
+    : [];
   return {
     id: text(e["id"], 64),
     date: text(e["date"], 40),
-    source: e["source"] === "guided" ? "guided" : e["source"] === "analysis" ? "analysis" : "example",
+    source:
+      e["source"] === "guided" ? "guided" : e["source"] === "analysis" ? "analysis" : "example",
     summary: text(e["summary"], 600),
     hotspots: hotspots.slice(0, 10).map((h) => ({
       id: text(h["id"], 64),
+      ...((["aligned", "adjust", "unclear", "custom"] as const).find((k) => k === h["finding"])
+        ? { finding: h["finding"] as NonNullable<SavedHotspot["finding"]> }
+        : {}),
       zone: isZone(h["zone"]) ? h["zone"] : "bochechas",
       x: unit(h["x"]),
       y: unit(h["y"]),
@@ -104,7 +127,13 @@ export function loadData(owner: string): UserData {
     if (!raw) return emptyData();
     const parsed = JSON.parse(raw) as Partial<UserData>;
     return {
-      prefs: { ...defaultPrefs, ...parsed.prefs, focus: asOptions(parsed.prefs?.focus, FOCUS_OPTIONS), skinType: asOptions(parsed.prefs?.skinType, SKIN_OPTIONS) },
+      prefs: {
+        ...defaultPrefs,
+        ...parsed.prefs,
+        tone: TONE_OPTIONS.find((v) => v === parsed.prefs?.tone) ?? null,
+        focus: asOptions(parsed.prefs?.focus, FOCUS_OPTIONS),
+        skinType: asOptions(parsed.prefs?.skinType, SKIN_OPTIONS),
+      },
       entries: Array.isArray(parsed.entries) ? parsed.entries.map(sanitizeEntry) : [],
       reminders: Array.isArray(parsed.reminders) ? parsed.reminders : [],
     };
@@ -140,11 +169,11 @@ export function newId(): string {
 
 export function asOptions<T extends string>(value: unknown, options: T[]): T[] {
   const list = Array.isArray(value) ? value : [value];
-  return options.filter(item => list.includes(item));
+  return options.filter((item) => list.includes(item));
 }
 
 export function toggleOption<T extends string>(list: T[], item: T, exclusive?: T): T[] {
-  if (list.includes(item)) return list.filter(value => value !== item);
+  if (list.includes(item)) return list.filter((value) => value !== item);
   if (item === exclusive) return [item];
-  return [...list.filter(value => value !== exclusive), item];
+  return [...list.filter((value) => value !== exclusive), item];
 }

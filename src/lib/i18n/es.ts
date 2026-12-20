@@ -1,6 +1,20 @@
 import type { MessageKey } from "./pt-BR";
 
-export const esES: Partial<Record<MessageKey, string>> = {
+const base: Partial<Record<MessageKey, string>> = {
+  "tone.warning": "Lenguaje fuerte. Elige esta opción solo si tienes 18 años o más.",
+  "voice.picker": "Voz del espejo",
+  "voice.full": "Escuchar detalles",
+  "voice.auto": "Predeterminada del dispositivo",
+  "guide.begin": "Empieza en el espejo",
+  "guide.empty": "Haz un registro personal para ver tu guía. Los ejemplos no la cambian.",
+  "guide.draft": "Vista temporal. Guarda un registro en el diario para consultarlo después.",
+  "nav.admin": "Admin",
+  "tone.acolhedor": "Cariñosa",
+  "tone.sofisticado": "Sofisticada",
+  "tone.motivador": "Motivadora",
+  "tone.bem_humorado": "Divertida",
+  "tone.sem_filtro": "Sin filtro · 18+",
+  "tone.direto": "Directa",
   "mirror.gallery": "Elegir de la galería",
   "mirror.checking": "Comprobando la foto…",
   "mirror.steady": "Mantén la posición un instante",
@@ -12,26 +26,31 @@ export const esES: Partial<Record<MessageKey, string>> = {
   "mirror.natural": "Natural",
   "mirror.rest": "Descanso",
   "mirror.guide": "Explorar mi espejo",
-  "mirror.private": "Los puntos se ubican en el dispositivo. Consejos generales sin análisis de IA ni uso de créditos.",
+  "mirror.private":
+    "Los puntos se ubican en el dispositivo. Consejos generales sin análisis de IA ni uso de créditos.",
   "mirror.copy": "Guardar una copia solo en este navegador para comparar después.",
-  "mirror.copyNote": "Quien acceda al dispositivo podría ver la copia. Al borrar los datos del navegador se pierde la foto.",
+  "mirror.copyNote":
+    "Quien acceda al dispositivo podría ver la copia. Al borrar los datos del navegador se pierde la foto.",
   "mirror.photoError": "No se pudo acceder a la foto en este dispositivo.",
   "mirror.noCopy": "Registro guardado sin la foto. Falló el almacenamiento local.",
   "mirror.remove": "Eliminar copia local",
   "mirror.confirm": "¿Eliminar esta foto local? Se conserva el texto del diario.",
   "mirror.compare": "Comparar con la anterior",
-  "mirror.compareNote": "La luz y el ángulo pueden cambiar la apariencia. Solo como referencia visual.",
+  "mirror.compareNote":
+    "La luz y el ángulo pueden cambiar la apariencia. Solo como referencia visual.",
   "mirror.regions": "Explora por zona",
   "mirror.remind": "Crear recordatorio",
   "mirror.reminded": "Recordatorio guardado en el diario",
   "mirror.guided": "Rutina guiada",
   "mirror.ai": "Analizar con IA · 1 crédito",
-  "mirror.aiNotice": "El análisis envía tu foto y preferencias al proveedor de IA para esta consulta.",
+  "mirror.aiNotice":
+    "El análisis envía tu foto y preferencias al proveedor de IA para esta consulta.",
   "mirror.failed": "Análisis no disponible. Prueba la rutina guiada.",
   "mirror.empty": "Sin créditos de análisis.",
   "mirror.barba": "Incluir cuidado de la barba",
   "mirror.start": "Empieza aquí",
-  "onb.selfieText": "Los puntos se ubican en tu dispositivo. La foto se descarta salvo que elijas guardar una copia local en el diario.",
+  "onb.selfieText":
+    "Los puntos se ubican en tu dispositivo. La foto se descarta salvo que elijas guardar una copia local en el diario.",
   "zone.testa_zona_t": "Frente",
   "tip.testa_zona_t": "Lava con suavidad",
   "step.testa_zona_t": "Seca sin frotar",
@@ -102,8 +121,10 @@ export const esES: Partial<Record<MessageKey, string>> = {
   "auth.recoverSent": "Si el correo está registrado, se ha enviado el enlace.",
   "auth.confirmSent": "Casi listo. Revisa tu correo y confirma el registro para entrar.",
   "auth.demo": "Explorar la demostración",
-  "auth.demoHint": "Sin registro. Los datos de la demostración se quedan en este dispositivo, separados de las cuentas reales.",
-  "auth.pendingBanner": "Las cuentas aún no están disponibles: la conexión con el servidor de Mylumire está pendiente. Usa la demostración para conocer la app.",
+  "auth.demoHint":
+    "Sin registro. Los datos de la demostración se quedan en este dispositivo, separados de las cuentas reales.",
+  "auth.pendingBanner":
+    "Las cuentas aún no están disponibles: la conexión con el servidor de Mylumire está pendiente. Usa la demostración para conocer la app.",
   "auth.errName": "Indica tu nombre.",
   "auth.errEmail": "Indica un correo válido.",
   "auth.errPassword": "La contraseña necesita al menos 8 caracteres.",
@@ -142,9 +163,6 @@ export const esES: Partial<Record<MessageKey, string>> = {
   "skin.normal": "Normal",
   "skin.sensivel": "Sensible",
   "skin.nao_sei": "No lo sé",
-  "tone.bem_humorado": "Con humor",
-  "tone.direto": "Directo",
-  "tone.acolhedor": "Cercano",
   "mirror.title": "Espejo",
   "mirror.consentTitle": "Antes de abrir la cámara",
   "mirror.consentCta": "Autorizar y abrir la cámara",
@@ -169,13 +187,17 @@ export const esES: Partial<Record<MessageKey, string>> = {
   "mirror.capture": "Capturar check-in",
   "mirror.retake": "Repetir",
   "mirror.deniedTitle": "Cámara sin permiso",
-  "mirror.deniedText": "Permite el acceso a la cámara en los ajustes del navegador e inténtalo de nuevo.",
+  "mirror.deniedText":
+    "Permite el acceso a la cámara en los ajustes del navegador e inténtalo de nuevo.",
   "mirror.unavailableTitle": "Cámara no disponible",
-  "mirror.unavailableText": "No encontramos una cámara en este dispositivo o está en uso por otra app.",
+  "mirror.unavailableText":
+    "No encontramos una cámara en este dispositivo o está en uso por otra app.",
   "mirror.modelTitle": "No se pudo preparar el espejo",
-  "mirror.modelText": "La lectura del encuadre no se cargó. Revisa la conexión e inténtalo de nuevo.",
+  "mirror.modelText":
+    "La lectura del encuadre no se cargó. Revisa la conexión e inténtalo de nuevo.",
   "mirror.previewTitle": "Tu vista previa",
-  "mirror.previewText": "El análisis personalizado aún no está conectado, así que no se hace ninguna lectura de tu foto. Solo existe en esta pantalla y se descarta al salir.",
+  "mirror.previewText":
+    "El análisis personalizado aún no está conectado, así que no se hace ninguna lectura de tu foto. Solo existe en esta pantalla y se descarta al salir.",
   "mirror.previewAlt": "Vista previa local de tu selfie",
   "checkin.title": "Check-in de hoy",
   "checkin.exampleLabel": "Ejemplo de check-in",
@@ -212,7 +234,8 @@ export const esES: Partial<Record<MessageKey, string>> = {
   "sync.saving": "Sincronizando con tu cuenta…",
   "sync.saved": "Perfil, diario y recordatorios sincronizados.",
   "sync.offline": "Sincronización pendiente. Vuelve a iniciar sesión cuando tengas conexión.",
-  "sync.clearConfirm": "¿Borrar los datos locales y salir? Se perderán los cambios sin sincronizar. Los datos sincronizados seguirán en tu cuenta.",
+  "sync.clearConfirm":
+    "¿Borrar los datos locales y salir? Se perderán los cambios sin sincronizar. Los datos sincronizados seguirán en tu cuenta.",
   "diary.remindersNote": "Los avisos aún no están disponibles.",
   "diary.reminderLabel": "Recordatorio",
   "diary.reminderTime": "Hora",
@@ -226,7 +249,8 @@ export const esES: Partial<Record<MessageKey, string>> = {
   "guide.procedures": "Procedimientos estéticos",
   "guide.about": "Qué es",
   "guide.ask": "Qué preguntar",
-  "guide.disclaimer": "Contenido solo informativo. Consulta a un dermatólogo antes de realizar cualquier procedimiento.",
+  "guide.disclaimer":
+    "Contenido solo informativo. Consulta a un dermatólogo antes de realizar cualquier procedimiento.",
   "profile.title": "Perfil",
   "profile.preferences": "Preferencias",
   "profile.intent": "Intención de estilo",
@@ -250,16 +274,17 @@ export const esES: Partial<Record<MessageKey, string>> = {
   "profile.exitDemo": "Salir de la demostración",
   "profile.saved": "Preferencias guardadas.",
   "gate.title": "Área restringida",
-  "gate.text": "Este panel solo está disponible para cuentas autorizadas y se activará en una próxima etapa.",
+  "gate.text":
+    "Este panel solo está disponible para cuentas autorizadas y se activará en una próxima etapa.",
   "legal.title": "Términos y privacidad",
 };
 
-// Español de América Latina: parte de es-ES y ajusta lo que cambia.
 export const es419: Partial<Record<MessageKey, string>> = {
-  ...esES,
+  ...base,
   "auth.recoverSent": "Si el correo está registrado, se envió el enlace.",
   "auth.resetInvalid": "Este enlace no es válido o venció. Solicita uno nuevo.",
   "diary.reminderAdd": "Agregar recordatorio",
   "mirror.too_far": "Acércate un poco más.",
-  "mirror.unavailableText": "No encontramos una cámara en este dispositivo o la está usando otra app.",
+  "mirror.unavailableText":
+    "No encontramos una cámara en este dispositivo o la está usando otra app.",
 };

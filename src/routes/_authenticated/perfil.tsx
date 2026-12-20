@@ -1,3 +1,5 @@
+import { useMirrorDetails } from "@/components/app/MirrorDetails";
+import { EXAMPLE_CHECKIN } from "@/lib/demo-data";
 import { clearPhotos } from "@/lib/mirror/photos";
 import { useGoogleProvider } from "@/hooks/use-google-provider";
 import { BackButton } from "@/components/app/BackButton";
@@ -30,6 +32,7 @@ export const Route = createFileRoute("/_authenticated/perfil")({
 });
 
 function Perfil() {
+  const preview = useMirrorDetails(EXAMPLE_CHECKIN.hotspots, "", true);
   const { t, data, session, syncStatus, locale, setLocale, updatePrefs, clearAll, signOut } =
     useApp();
   const navigate = useNavigate();
@@ -91,7 +94,13 @@ function Perfil() {
         />
         <div className="space-y-2">
           <Label htmlFor="p-tone">{t("profile.tone")}</Label>
-          <Select value={prefs.tone ?? ""} onValueChange={(v) => updatePrefs({ tone: v as Tone })}>
+          <Select
+            value={prefs.tone ?? ""}
+            onValueChange={(v) => {
+              if (v !== "sem_filtro" || window.confirm(t("tone.warning")))
+                updatePrefs({ tone: v as Tone });
+            }}
+          >
             <SelectTrigger id="p-tone" className="h-12">
               <SelectValue />
             </SelectTrigger>
@@ -103,6 +112,7 @@ function Perfil() {
               ))}
             </SelectContent>
           </Select>
+          {preview.voicePicker(EXAMPLE_CHECKIN.hotspots[0])}
         </div>
         <div className="space-y-2">
           <Label htmlFor="p-lang">{t("profile.language")}</Label>

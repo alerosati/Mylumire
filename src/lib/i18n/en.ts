@@ -1,6 +1,20 @@
 import type { MessageKey } from "./pt-BR";
 
 export const en: Partial<Record<MessageKey, string>> = {
+  "tone.warning": "Strong language. Choose this option only if you’re 18 or older.",
+  "voice.picker": "Mirror voice",
+  "voice.full": "Listen to details",
+  "voice.auto": "Device default",
+  "guide.begin": "Start in the mirror",
+  "guide.empty": "Complete a personal check-in to see your guide. Examples won’t change it.",
+  "guide.draft": "Session preview. Save a check-in to your diary to see it later.",
+  "nav.admin": "Admin",
+  "tone.acolhedor": "Warm",
+  "tone.sofisticado": "Elegant",
+  "tone.motivador": "Motivating",
+  "tone.bem_humorado": "Playful",
+  "tone.sem_filtro": "Unfiltered · 18+",
+  "tone.direto": "Direct",
   "mirror.gallery": "Choose from gallery",
   "mirror.checking": "Checking photo…",
   "mirror.steady": "Hold still for a moment",
@@ -12,9 +26,11 @@ export const en: Partial<Record<MessageKey, string>> = {
   "mirror.natural": "Natural",
   "mirror.rest": "Rest",
   "mirror.guide": "Explore my mirror",
-  "mirror.private": "Points are placed on this device. General tips only. No AI analysis or credits used.",
+  "mirror.private":
+    "Points are placed on this device. General tips only. No AI analysis or credits used.",
   "mirror.copy": "Keep a copy in this browser only for later comparison.",
-  "mirror.copyNote": "Anyone with device access may access the copy. Clearing browser data removes it.",
+  "mirror.copyNote":
+    "Anyone with device access may access the copy. Clearing browser data removes it.",
   "mirror.photoError": "Could not access the photo on this device.",
   "mirror.noCopy": "Entry saved without the photo. Local storage failed.",
   "mirror.remove": "Delete local copy",
@@ -26,12 +42,14 @@ export const en: Partial<Record<MessageKey, string>> = {
   "mirror.reminded": "Reminder saved to journal",
   "mirror.guided": "Guided routine",
   "mirror.ai": "Analyze with AI · 1 credit",
-  "mirror.aiNotice": "Analysis sends your photo and preferences to the AI provider for this request.",
+  "mirror.aiNotice":
+    "Analysis sends your photo and preferences to the AI provider for this request.",
   "mirror.failed": "Analysis unavailable. Try the guided routine.",
   "mirror.empty": "No analysis credits left.",
   "mirror.barba": "Include beard care",
   "mirror.start": "Start here",
-  "onb.selfieText": "The camera and gallery locate points on your device. Photos are discarded unless you choose to keep a local journal copy.",
+  "onb.selfieText":
+    "The camera and gallery locate points on your device. Photos are discarded unless you choose to keep a local journal copy.",
   "zone.testa_zona_t": "Forehead",
   "tip.testa_zona_t": "Wash gently",
   "step.testa_zona_t": "Pat dry",
@@ -103,7 +121,8 @@ export const en: Partial<Record<MessageKey, string>> = {
   "auth.confirmSent": "Almost there. Check your email and confirm your account to sign in.",
   "auth.demo": "Explore the demo",
   "auth.demoHint": "No sign-up. Demo data stays on this device, separate from real accounts.",
-  "auth.pendingBanner": "Accounts are not available yet: the connection to the Mylumire server is pending. Use the demo to explore the app.",
+  "auth.pendingBanner":
+    "Accounts are not available yet: the connection to the Mylumire server is pending. Use the demo to explore the app.",
   "auth.errName": "Enter your name.",
   "auth.errEmail": "Enter a valid email.",
   "auth.errPassword": "The password needs at least 8 characters.",
@@ -142,9 +161,6 @@ export const en: Partial<Record<MessageKey, string>> = {
   "skin.normal": "Normal",
   "skin.sensivel": "Sensitive",
   "skin.nao_sei": "Not sure",
-  "tone.bem_humorado": "Playful",
-  "tone.direto": "Direct",
-  "tone.acolhedor": "Warm",
   "mirror.title": "Mirror",
   "mirror.consentTitle": "Before the camera opens",
   "mirror.consentCta": "Allow and open the camera",
@@ -171,11 +187,13 @@ export const en: Partial<Record<MessageKey, string>> = {
   "mirror.deniedTitle": "Camera permission denied",
   "mirror.deniedText": "Allow camera access in your browser settings and try again.",
   "mirror.unavailableTitle": "Camera unavailable",
-  "mirror.unavailableText": "We could not find a camera on this device, or another app is using it.",
+  "mirror.unavailableText":
+    "We could not find a camera on this device, or another app is using it.",
   "mirror.modelTitle": "The mirror could not get ready",
   "mirror.modelText": "The framing check did not load. Check your connection and try again.",
   "mirror.previewTitle": "Your preview",
-  "mirror.previewText": "Personalized analysis is not connected yet, so nothing is read from your photo. It exists only on this screen and is discarded when you leave.",
+  "mirror.previewText":
+    "Personalized analysis is not connected yet, so nothing is read from your photo. It exists only on this screen and is discarded when you leave.",
   "mirror.previewAlt": "Local preview of your selfie",
   "checkin.title": "Today's check-in",
   "checkin.exampleLabel": "Example check-in",
@@ -212,7 +230,8 @@ export const en: Partial<Record<MessageKey, string>> = {
   "sync.saving": "Syncing with your account…",
   "sync.saved": "Profile, journal and reminders synced.",
   "sync.offline": "Sync pending. Sign in again when online.",
-  "sync.clearConfirm": "Clear this device and sign out? Unsynced edits will be lost. Synced data stays in your account.",
+  "sync.clearConfirm":
+    "Clear this device and sign out? Unsynced edits will be lost. Synced data stays in your account.",
   "diary.remindersNote": "Notifications are not available yet.",
   "diary.reminderLabel": "Reminder",
   "diary.reminderTime": "Time",
@@ -250,6 +269,7 @@ export const en: Partial<Record<MessageKey, string>> = {
   "profile.exitDemo": "Leave the demo",
   "profile.saved": "Preferences saved.",
   "gate.title": "Restricted area",
-  "gate.text": "This panel is only available to authorized accounts and will be turned on in a later stage.",
+  "gate.text":
+    "This panel is only available to authorized accounts and will be turned on in a later stage.",
   "legal.title": "Terms and privacy",
 };

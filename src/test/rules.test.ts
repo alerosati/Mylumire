@@ -82,7 +82,7 @@ describe("dados salvos no Diário", () => {
 
 describe("contrato da análise", () => {
   it("aceita apenas zonas previstas e coordenadas normalizadas", () => {
-    const base = { id: "a", x: 0.5, y: 0.5, title: "t", quick_tip: "d", steps: ["s"] };
+    const base = { id: "a", finding:"adjust", x: 0.5, y: 0.5, title: "t", quick_tip: "d", steps: ["s"] };
     expect(analysisResponseSchema.safeParse({ overall_summary: "ok", hotspots: [{ ...base, face_zone: "labios" }] }).success).toBe(true);
     expect(analysisResponseSchema.safeParse({ overall_summary: "ok", hotspots: [{ ...base, face_zone: "invalida" }] }).success).toBe(false);
     expect(analysisResponseSchema.safeParse({ overall_summary: "ok", hotspots: [{ ...base, face_zone: "olhos", x: 1.4 }] }).success).toBe(false);
