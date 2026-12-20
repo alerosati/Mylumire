@@ -9,6 +9,7 @@ export const ZONE_LABELS: Record<FaceZone, string> = {
   labios: "Lábios",
   sobrancelhas: "Sobrancelhas",
   cilios: "Cílios",
+  barba: "Barba", nariz: "Nariz", mandibula: "Mandíbula",
   cabelo_raiz: "Cabelo e raiz",
 };
 

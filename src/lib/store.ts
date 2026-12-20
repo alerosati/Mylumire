@@ -36,7 +36,7 @@ export type ChecklistItem = { id: string; label: string; zone: FaceZone | null; 
 export type DiaryEntry = {
   id: string;
   date: string;
-  source: "example" | "analysis";
+  source: "example" | "analysis" | "guided";
   summary: string;
   hotspots: SavedHotspot[];
   checklist: ChecklistItem[];
@@ -73,9 +73,9 @@ export function sanitizeEntry(input: unknown): DiaryEntry {
   return {
     id: text(e["id"], 64),
     date: text(e["date"], 40),
-    source: e["source"] === "analysis" ? "analysis" : "example",
+    source: e["source"] === "guided" ? "guided" : e["source"] === "analysis" ? "analysis" : "example",
     summary: text(e["summary"], 600),
-    hotspots: hotspots.slice(0, 6).map((h) => ({
+    hotspots: hotspots.slice(0, 10).map((h) => ({
       id: text(h["id"], 64),
       zone: isZone(h["zone"]) ? h["zone"] : "bochechas",
       x: unit(h["x"]),

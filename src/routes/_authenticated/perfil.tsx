@@ -1,3 +1,4 @@
+import { clearPhotos } from "@/lib/mirror/photos";
 import { useGoogleProvider } from "@/hooks/use-google-provider";
 import { BackButton } from "@/components/app/BackButton";
 import { Preferences } from "@/components/app/Preferences";
@@ -7,7 +8,13 @@ import { Screen, SoftCard } from "@/components/app/Screen";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useApp } from "@/hooks/use-app";
@@ -17,12 +24,14 @@ import { LOCALES, LOCALE_NAMES, isLocale, type MessageKey } from "@/lib/i18n";
 import { TONE_OPTIONS, type Tone } from "@/lib/store";
 
 export const Route = createFileRoute("/_authenticated/perfil")({
-  head: () => pageHead("Perfil", "Edite suas preferências, a voz, o idioma e saia da sua conta Mylumire."),
+  head: () =>
+    pageHead("Perfil", "Edite suas preferências, a voz, o idioma e saia da sua conta Mylumire."),
   component: Perfil,
 });
 
 function Perfil() {
-  const { t, data, session, syncStatus, locale, setLocale, updatePrefs, clearAll, signOut } = useApp();
+  const { t, data, session, syncStatus, locale, setLocale, updatePrefs, clearAll, signOut } =
+    useApp();
   const navigate = useNavigate();
   const { prefs } = data;
 
@@ -41,49 +50,102 @@ function Perfil() {
 
   return (
     <Screen>
-      <div className="flex items-center gap-3"><BackButton /><h1 className="text-2xl font-semibold">{t("profile.title")}</h1></div>
-      {session?.email ? <p className="mt-1 text-sm text-muted-foreground">{session.email}</p> : null}
+      <div className="flex items-center gap-3">
+        <BackButton />
+        <h1 className="text-2xl font-semibold">{t("profile.title")}</h1>
+      </div>
+      {session?.email ? (
+        <p className="mt-1 text-sm text-muted-foreground">{session.email}</p>
+      ) : null}
 
-      <p role="status" className="mt-3 rounded-2xl bg-secondary px-4 py-3 text-sm">{t(`sync.${syncStatus}`)}</p>
+      <p role="status" className="mt-3 rounded-2xl bg-secondary px-4 py-3 text-sm">
+        {t(`sync.${syncStatus}`)}
+      </p>
       <SoftCard className="mt-5 space-y-4">
         <h2 className="text-lg font-semibold">{t("profile.preferences")}</h2>
         <div className="space-y-2">
           <Label htmlFor="p-name">{t("auth.name")}</Label>
-          <Input id="p-name" maxLength={80} className="h-12" value={prefs.displayName} onChange={(e) => updatePrefs({ displayName: e.target.value })} />
+          <Input
+            id="p-name"
+            maxLength={80}
+            className="h-12"
+            value={prefs.displayName}
+            onChange={(e) => updatePrefs({ displayName: e.target.value })}
+          />
         </div>
         <div className="space-y-2">
           <Label htmlFor="p-intent">{t("profile.intent")}</Label>
-          <Textarea id="p-intent" rows={2} maxLength={200} value={prefs.intent} onChange={(e) => updatePrefs({ intent: e.target.value })} />
+          <Textarea
+            id="p-intent"
+            rows={2}
+            maxLength={200}
+            value={prefs.intent}
+            onChange={(e) => updatePrefs({ intent: e.target.value })}
+          />
         </div>
-        <Preferences focus={prefs.focus} skin={prefs.skinType} setFocus={focus => updatePrefs({focus})} setSkin={skinType => updatePrefs({skinType})} />
+        <Preferences
+          focus={prefs.focus}
+          skin={prefs.skinType}
+          setFocus={(focus) => updatePrefs({ focus })}
+          setSkin={(skinType) => updatePrefs({ skinType })}
+        />
         <div className="space-y-2">
           <Label htmlFor="p-tone">{t("profile.tone")}</Label>
           <Select value={prefs.tone ?? ""} onValueChange={(v) => updatePrefs({ tone: v as Tone })}>
-            <SelectTrigger id="p-tone" className="h-12"><SelectValue /></SelectTrigger>
+            <SelectTrigger id="p-tone" className="h-12">
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent>
-              {TONE_OPTIONS.map((o) => <SelectItem key={o} value={o} className="min-h-11">{t(`tone.${o}`)}</SelectItem>)}
+              {TONE_OPTIONS.map((o) => (
+                <SelectItem key={o} value={o} className="min-h-11">
+                  {t(`tone.${o}`)}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>
         <div className="space-y-2">
           <Label htmlFor="p-lang">{t("profile.language")}</Label>
-          <Select value={locale} onValueChange={(v) => { if (isLocale(v)) setLocale(v); }}>
-            <SelectTrigger id="p-lang" className="h-12"><SelectValue /></SelectTrigger>
+          <Select
+            value={locale}
+            onValueChange={(v) => {
+              if (isLocale(v)) setLocale(v);
+            }}
+          >
+            <SelectTrigger id="p-lang" className="h-12">
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent>
-              {LOCALES.map((l) => <SelectItem key={l} value={l} className="min-h-11">{LOCALE_NAMES[l]}</SelectItem>)}
+              {LOCALES.map((l) => (
+                <SelectItem key={l} value={l} className="min-h-11">
+                  {LOCALE_NAMES[l]}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>
         <div className="flex min-h-11 items-center justify-between gap-3">
           <Label htmlFor="p-voice">{t("profile.voice")}</Label>
-          <Switch id="p-voice" checked={prefs.voice} onCheckedChange={(v) => updatePrefs({ voice: v })} />
+          <Switch
+            id="p-voice"
+            checked={prefs.voice}
+            onCheckedChange={(v) => updatePrefs({ voice: v })}
+          />
         </div>
         <div className="flex min-h-11 items-center justify-between gap-3">
           <div>
             <Label htmlFor="p-camera">{t("profile.camera")}</Label>
-            <p className="text-xs text-muted-foreground">{prefs.cameraConsentAt ? t("profile.cameraOn") : t("profile.cameraOff")}</p>
+            <p className="text-xs text-muted-foreground">
+              {prefs.cameraConsentAt ? t("profile.cameraOn") : t("profile.cameraOff")}
+            </p>
           </div>
-          <Switch id="p-camera" checked={prefs.cameraConsentAt !== null} onCheckedChange={(v) => updatePrefs({ cameraConsentAt: v ? new Date().toISOString() : null })} />
+          <Switch
+            id="p-camera"
+            checked={prefs.cameraConsentAt !== null}
+            onCheckedChange={(v) =>
+              updatePrefs({ cameraConsentAt: v ? new Date().toISOString() : null })
+            }
+          />
         </div>
       </SoftCard>
 
@@ -93,7 +155,13 @@ function Perfil() {
           {connections.map((c) => (
             <li key={c.key} className="flex items-center justify-between gap-3 py-3 text-sm">
               <span>{t(c.key)}</span>
-              <span className={c.on ? "rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-secondary-foreground" : "rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground"}>
+              <span
+                className={
+                  c.on
+                    ? "rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-secondary-foreground"
+                    : "rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground"
+                }
+              >
                 {c.on ? t("profile.connected") : t("common.pending")}
               </span>
             </li>
@@ -105,7 +173,23 @@ function Perfil() {
         <Button size="touch" variant="outline" className="w-full" onClick={leave}>
           {t("profile.signout")}
         </Button>
-        <Button size="touch" variant="ghost" className="w-full text-destructive" disabled={syncStatus === "saving"} onClick={async () => { if (!window.confirm(t("sync.clearConfirm"))) return; await clearAll(); toast.success(t("profile.cleared")); }}>
+        <Button
+          size="touch"
+          variant="ghost"
+          className="w-full text-destructive"
+          disabled={syncStatus === "saving"}
+          onClick={async () => {
+            if (!window.confirm(t("sync.clearConfirm"))) return;
+            try {
+              if (session) await clearPhotos(session.userId);
+            } catch {
+              toast.error(t("mirror.photoError"));
+              return;
+            }
+            await clearAll();
+            toast.success(t("profile.cleared"));
+          }}
+        >
           {t("profile.clear")}
         </Button>
         <Button asChild variant="link" className="h-11 w-full">

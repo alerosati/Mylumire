@@ -6,20 +6,20 @@ const WASM_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/was
 const MODEL_URL =
   "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
 
-let pending: Promise<FaceLandmarker> | null = null;
+const pending: Partial<Record<"VIDEO" | "IMAGE",Promise<FaceLandmarker>>> = {};
 
-export function loadFaceLandmarker(): Promise<FaceLandmarker> {
-  pending ??= (async () => {
+export function loadFaceLandmarker(mode: "VIDEO" | "IMAGE" = "VIDEO"): Promise<FaceLandmarker> {
+  pending[mode] ??= (async () => {
     const vision = await import("@mediapipe/tasks-vision");
     const fileset = await vision.FilesetResolver.forVisionTasks(WASM_URL);
     return vision.FaceLandmarker.createFromOptions(fileset, {
       baseOptions: { modelAssetPath: MODEL_URL },
-      runningMode: "VIDEO",
+      runningMode: mode,
       numFaces: 2,
     });
   })().catch((err: unknown) => {
-    pending = null; // permite nova tentativa
+    delete pending[mode]; // permite nova tentativa
     throw err;
   });
-  return pending;
+  return pending[mode];
 }

@@ -9,7 +9,7 @@ export const FACE_ZONES = [
   "labios",
   "sobrancelhas",
   "cilios",
-  "cabelo_raiz",
+  "cabelo_raiz", "barba", "nariz", "mandibula",
 ] as const;
 export type FaceZone = (typeof FACE_ZONES)[number];
 
@@ -27,7 +27,7 @@ export type Hotspot = z.infer<typeof hotspotSchema>;
 
 export const analysisResponseSchema = z.object({
   overall_summary: z.string().min(1).max(600),
-  hotspots: z.array(hotspotSchema).min(1).max(6),
+  hotspots: z.array(hotspotSchema).min(1).max(10),
 });
 export type AnalysisResponse = z.infer<typeof analysisResponseSchema>;
 
