@@ -112,13 +112,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const client = accountSync(db, user.id, setSyncStatus);
         sync.current = client;
         const initial = loadData(user.id);
-        const [snapshot, roleQuery] = await Promise.all([
+        const [snapshot, roleQuery, owner] = await Promise.all([
           client.init({ data: initial, locale: preferred }),
           db.from("user_roles").select("role").eq("user_id", user.id),
+          db.rpc("mylumire_console", { op: "access" }),
         ]);
         if (ticket !== generation) return;
         const roles = (roleQuery.data ?? []).map((row) => row.role).filter(isRole);
-        const role: Role = roles.includes("admin")
+        const role: Role = owner.data === true
           ? "admin"
           : roles.includes("partner")
             ? "partner"

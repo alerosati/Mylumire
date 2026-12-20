@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { BookOpen, NotebookPen, ScanFace, UserRound } from "lucide-react";
+import { ShieldCheck, BookOpen, NotebookPen, ScanFace, UserRound } from "lucide-react";
 import { useApp } from "@/hooks/use-app";
 
 const ITEMS = [
@@ -10,15 +10,23 @@ const ITEMS = [
 ] as const;
 
 export function BottomNav() {
-  const { t } = useApp();
+  const { t, session } = useApp();
+  const admin = session?.role === "admin";
+  const items = admin
+    ? [...ITEMS, { to: "/admin", key: "nav.admin", icon: ShieldCheck } as const]
+    : ITEMS;
   return (
     <nav
       aria-label="Principal"
       className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 backdrop-blur-md"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
-      <ul className="mx-auto grid max-w-md grid-cols-4">
-        {ITEMS.map(({ to, key, icon: Icon }) => (
+      <ul
+        className={
+          admin ? "mx-auto grid max-w-md grid-cols-5" : "mx-auto grid max-w-md grid-cols-4"
+        }
+      >
+        {items.map(({ to, key, icon: Icon }) => (
           <li key={to}>
             <Link
               to={to}

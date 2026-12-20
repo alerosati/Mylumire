@@ -1,4 +1,5 @@
 export const ptBR = {
+ "nav.admin":"Admin",
   "mirror.gallery": "Escolher foto da galeria",
   "mirror.checking": "Conferindo a foto…",
   "mirror.steady": "Fique assim por um instante",
