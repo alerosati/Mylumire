@@ -30,7 +30,12 @@ function Admin() {
 }
 function Console() {
   const db = getSupabase()!;
-  const [factor, setFactor] = useState<{ id: string; qr?: string } | null>(null);
+  const [factor, setFactor] = useState<{
+    id: string;
+    qr?: string;
+    uri?: string;
+    secret?: string;
+  } | null>(null);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [directory, setDirectory] = useState<Directory | null>(null);
@@ -82,13 +87,32 @@ function Console() {
     void run(start);
   }, []);
   async function enroll() {
+    const list = await db.auth.mfa.listFactors();
+    if (list.error) throw list.error;
+    if (list.data.totp.some((f) => f.status === "verified")) return start();
+    for (const f of list.data.all.filter(
+      (f) =>
+        f.factor_type === "totp" &&
+        f.status === "unverified" &&
+        f.friendly_name?.startsWith("Admin "),
+    )) {
+      const removed = await db.auth.mfa.unenroll({ factorId: f.id });
+      if (removed.error) throw removed.error;
+    }
+    setFactor(null);
+    setCode("");
     const r = await db.auth.mfa.enroll({
       factorType: "totp",
       issuer: "Mylumire",
       friendlyName: "Admin " + Date.now(),
     });
     if (r.error) throw r.error;
-    setFactor({ id: r.data.id, qr: r.data.totp.qr_code });
+    setFactor({
+      id: r.data.id,
+      qr: r.data.totp.qr_code,
+      secret: r.data.totp.secret,
+      uri: r.data.totp.uri,
+    });
   }
   async function verify() {
     if (!factor) return;
@@ -120,6 +144,9 @@ function Console() {
         <SoftCard className="mt-6 space-y-4">
           <ShieldCheck className="text-primary" />
           <h2 className="text-lg font-semibold">Verificação em duas etapas</h2>
+          <p className="text-sm text-muted-foreground">
+            Confirme seu acesso para pesquisar usuários, criar planos e definir cotas.
+          </p>
           {!ready ? (
             <Button disabled={busy} onClick={() => void run(start)}>
               {busy ? "Conferindo acesso…" : "Tentar novamente"}
@@ -131,7 +158,7 @@ function Console() {
                 os próximos logins.
               </p>
               <Button disabled={busy} onClick={() => void run(enroll)}>
-                Configurar autenticador
+                Configurar neste aparelho
               </Button>
             </>
           ) : (
@@ -143,16 +170,68 @@ function Console() {
               }}
             >
               {factor.qr && (
-                <>
+                <div className="space-y-3 text-sm">
                   <p>
-                    Leia o QR code com seu aplicativo autenticador. Não compartilhe esta imagem.
+                    Abra o autenticador neste celular e adicione a conta Mylumire. Volte aqui com o
+                    código gerado.
                   </p>
-                  <img
-                    className="mx-auto w-52 bg-white"
-                    src={factor.qr}
-                    alt="QR code para vincular o autenticador"
-                  />
-                </>
+                  {factor.uri?.startsWith("otpauth://totp/") && (
+                    <Button asChild className="w-full" size="touch">
+                      <a href={factor.uri} rel="noreferrer">
+                        Abrir autenticador
+                      </a>
+                    </Button>
+                  )}
+                  <details className="rounded-2xl bg-secondary p-3">
+                    <summary className="cursor-pointer font-medium">
+                      Inserir chave manualmente
+                    </summary>
+                    <p className="my-2">
+                      No autenticador, toque em + e escolha inserir uma chave. Use Mylumire como
+                      nome e selecione o tipo baseado em tempo.
+                    </p>
+                    <code className="block break-all select-all rounded-lg bg-card p-2">
+                      {factor.secret}
+                    </code>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="mt-2"
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(factor.secret!);
+                          toast.success("Chave copiada. Cole no autenticador.");
+                        } catch {
+                          toast.error("Selecione e copie a chave acima.");
+                        }
+                      }}
+                    >
+                      Copiar chave
+                    </Button>
+                  </details>
+                  <details className="rounded-2xl border p-3">
+                    <summary className="cursor-pointer font-medium">
+                      Ler QR code com outro aparelho
+                    </summary>
+                    <img
+                      className="mx-auto mt-3 w-52 bg-white"
+                      src={factor.qr}
+                      alt="QR code para o autenticador"
+                    />
+                  </details>
+                  <p className="text-xs text-muted-foreground">
+                    Não compartilhe a chave nem o QR code. Gerar outra chave invalida a configuração
+                    pendente.
+                  </p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={busy}
+                    onClick={() => void run(enroll)}
+                  >
+                    Gerar outra chave
+                  </Button>
+                </div>
               )}
               <label className="grid gap-2">
                 Código de seis dígitos
