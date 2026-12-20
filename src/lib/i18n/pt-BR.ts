@@ -1,4 +1,7 @@
 export const ptBR = {
+ "guide.begin":"Seu guia começa no espelho",
+ "guide.empty":"Faça um check-in para ver aqui os cuidados das regiões escolhidas. As fotos de exemplo não alteram seu guia.",
+ "guide.draft":"Prévia desta sessão. Salve o próximo check-in no Diário para consultar depois.",
  "nav.admin":"Admin",
   "mirror.gallery": "Escolher foto da galeria",
   "mirror.checking": "Conferindo a foto…",

@@ -211,14 +211,14 @@ export function useMirrorDetails(
           x1={p.x * 100 + "%"}
           y1={p.y * 100 + "%"}
           x2={p.x > 0.5 ? "24%" : "76%"}
-          y2={p.y > 0.65 ? "23%" : "91%"}
+          y2={"90%"}
           stroke="white"
           strokeOpacity=".8"
           strokeWidth="1.3"
         />
       </svg>
       <div
-        style={p.y > 0.65 ? { top: "3.6rem" } : { bottom: ".6rem" }}
+        style={{bottom:"1rem"}}
         className={
           "absolute z-20 w-[min(85%,17rem)] flex items-center gap-2 rounded-2xl border border-white/65 bg-white/75 py-2 pl-3 pr-1 text-left text-sm text-slate-900 shadow-lg backdrop-blur-lg " +
           (p.x > 0.5 ? "left-2" : "right-2")

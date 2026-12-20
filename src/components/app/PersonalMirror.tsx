@@ -1,3 +1,4 @@
+import { FaceLabels } from "./FaceLabels";
 import { useMirrorDetails } from "./MirrorDetails";
 import { styleGuide } from "@/lib/mirror/style";
 import { useState, useEffect, useRef } from "react";
@@ -24,7 +25,7 @@ export function PersonalMirror({
   url: string;
   retake: () => void;
 }) {
-  const { t, session, data, locale, saveEntry, addReminder } = useApp();
+  const { t, session, data, locale, setDraftGuide, saveEntry, addReminder } = useApp();
   const navigate = useNavigate();
   const [goal, setGoal] = useState<Goal>("routine");
   const [beard, setBeard] = useState(false);
@@ -111,6 +112,19 @@ export function PersonalMirror({
       if (live.current) setBusy(false);
     }
   };
+  useEffect(() => {
+    if (plan)
+      setDraftGuide({
+        id: "draft",
+        date: new Date().toISOString(),
+        source: plan.ai ? "analysis" : "guided",
+        summary: plan.summary,
+        hotspots: plan.points,
+        checklist: plan.points
+          .slice(0, 3)
+          .map((p) => ({ id: p.id, label: p.tip, zone: p.zone, done: done.includes(p.id) })),
+      });
+  }, [plan, done, setDraftGuide]);
   const save = async () => {
     if (!session || !plan || busy) return;
     setBusy(true);
@@ -139,40 +153,40 @@ export function PersonalMirror({
   };
   return (
     <>
-      <figure className="mirror-frame relative mx-auto mt-3 aspect-[3/4] w-full max-w-[46dvh] overflow-hidden rounded-[2rem]">
+      <figure className="mirror-frame relative mx-auto mt-3 aspect-[3/4] w-full max-w-[min(100%,54dvh)] [container-type:inline-size] overflow-hidden rounded-[2rem]">
         <img src={url} alt={t("mirror.previewAlt")} className="size-full object-cover" />
         {plan && point && (
           <>
             <figcaption className="absolute left-4 top-4 rounded-full bg-scrim px-3 py-1 text-xs text-white">
-              {plan.ai ? "IA" : t("mirror.guided")} · {active + 1}/{plan.points.length}
+              {plan.ai ? "IA" : t("mirror.guided")}{" "}
+              {details.selected !== null && (
+                <>
+                  {" "}
+                  · {active + 1}/{plan.points.length}
+                </>
+              )}
             </figcaption>
             <div className="absolute top-3 right-3 z-30">{details.sound(point)}</div>
-            {plan.points.map((p, i) => (
-              <button
-                key={p.id}
-
-                onClick={() => select(i)}
-                aria-pressed={i === active}
-                aria-label={t(`zone.${p.zone}`)}
-                className={
-                  "absolute grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full " +
-                  (i === active ? "z-30" : "")
-                }
-                style={{ left: p.x * 100 + "%", top: p.y * 100 + "%" }}
-              >
-                <span
-                  className={
-                    i === active
-                      ? "pulse-dot size-5 rounded-full border-[3px] border-white bg-primary shadow-md"
-                      : "size-3 rounded-full bg-white shadow-[0_0_0_5px_#ffffff55,0_1px_6px_#0008]"
-                  }
-                />
-              </button>
-            ))}
-            {details.preview(point, active)}
+            <FaceLabels
+              points={plan.points}
+              selected={details.selected}
+              select={select}
+              guide={shot.guide}
+            />
+            {details.selected !== null && details.preview(point, active)}
           </>
-        )}
+        )}{" "}
       </figure>
+      {plan && (
+        <div className="relative z-30 -mt-2 flex gap-2 rounded-full bg-card/95 p-1.5 shadow-soft">
+          <Button variant="outline" size="touch" disabled={busy} onClick={retake}>
+            {t("mirror.retake")}
+          </Button>
+          <Button size="touch" className="flex-1" disabled={busy} onClick={save}>
+            {t("checkin.save")}
+          </Button>
+        </div>
+      )}
       {details.popup}
       {!plan || !point ? (
         <div className="mt-5 space-y-4">
@@ -296,10 +310,18 @@ export function PersonalMirror({
           </Button>
         </>
       )}
-      <Button variant="ghost" size="touch" disabled={busy} className="mt-3 w-full" onClick={retake}>
-        <RotateCcw />
-        {t("mirror.retake")}
-      </Button>
+      {!plan && (
+        <Button
+          variant="ghost"
+          size="touch"
+          disabled={busy}
+          className="mt-3 w-full"
+          onClick={retake}
+        >
+          <RotateCcw />
+          {t("mirror.retake")}
+        </Button>
+      )}
     </>
   );
 }

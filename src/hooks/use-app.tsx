@@ -44,6 +44,8 @@ type AppContextValue = {
   setLocale: (l: Locale) => void;
   signOut: () => Promise<void>;
   updatePrefs: (p: Partial<Prefs>) => void;
+  draftGuide: DiaryEntry | null;
+  setDraftGuide: (entry: DiaryEntry | null) => void;
   saveEntry: (e: Omit<DiaryEntry, "id" | "date">) => DiaryEntry;
   toggleChecklist: (entryId: string, itemId: string) => void;
   addReminder: (label: string, time: string) => void;
@@ -57,6 +59,7 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
+  const [draftGuide, setDraftGuide] = useState<DiaryEntry | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [data, setData] = useState<UserData>(emptyData);
   const [locale, setLocaleState] = useState<Locale>("pt-BR");
@@ -71,6 +74,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     sync.current?.stop();
     sync.current = null;
     sessionRef.current = null;
+    setDraftGuide(null);
     setSession(null);
     cache.current = emptyData();
     setData(cache.current);
@@ -193,7 +197,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         reset();
       },
       updatePrefs: (p) => mutate((d) => ({ ...d, prefs: { ...d.prefs, ...p } })),
+      draftGuide, setDraftGuide,
       saveEntry: (e) => {
+        if (e.source !== "example") setDraftGuide(null);
         const entry = sanitizeEntry({ ...e, id: newId(), date: new Date().toISOString() });
         mutate((d) => ({ ...d, entries: [entry, ...d.entries] }));
         return entry;
@@ -242,7 +248,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         reset();
       },
     };
-  }, [ready, session, data, locale, reset, mutate, syncStatus]);
+  }, [ready, session, data, locale, reset, mutate, syncStatus, draftGuide]);
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }

@@ -5,7 +5,7 @@ import type { FaceZone } from "../analysis-contract";
 
 type Point = { x: number; y: number };
 export type Pins = Record<FaceZone, Point>;
-export type Shot = { blob: Blob; pins: Pins };
+export type Shot = { blob: Blob; pins: Pins; guide?: string };
 export function stableFrame() {
   let start = 0,
     last = 0,
@@ -95,7 +95,27 @@ export async function prepareShot(source: HTMLVideoElement | ImageBitmap): Promi
     const blob = await new Promise<Blob | null>((resolve) =>
       canvas.toBlob(resolve, "image/jpeg", q),
     );
-    if (blob && blob.size <= 400000) return { blob, pins: pinsFor(points) };
+    if (blob && blob.size <= 400000) {
+      const path = (ids: number[]) =>
+        ids
+          .map((id, i) => {
+            const p = points[id]!;
+            return (i ? "L" : "M") + p.x * 300 + " " + p.y * 400;
+          })
+          .join(" ");
+      return {
+        blob,
+        pins: pinsFor(points),
+        guide:
+          path([
+            10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377,
+            152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109,
+          ]) +
+          "Z" +
+          path([168, 6, 1, 2]) +
+          path([98, 2, 327]),
+      };
+    }
   }
   throw Error("invalid");
 }
