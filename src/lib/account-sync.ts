@@ -86,7 +86,7 @@ export async function download(
     locale: profile.locale,
     data: {
       prefs: {
-        displayName: profile.display_name,
+        identity:local.data.prefs.identity,displayName: profile.display_name,
         intent: profile.style_intent,
         focus: asOptions(profile.focus, FOCUS_OPTIONS),
         skinType: asOptions(profile.skin_type, SKIN_OPTIONS),

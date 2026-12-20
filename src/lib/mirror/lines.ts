@@ -1,3 +1,5 @@
+import { addressed } from "./address";
+import type { Address } from "../identity";
 // Short lines for the three product locales. Keep the matching MP3s in sync.
 import type { FaceZone } from "../analysis-contract";
 import type { Tone, SavedHotspot } from "../store";
@@ -241,14 +243,22 @@ export const lines: Record<Locale, Record<LineKey, string>> = {
     "unclear-direto": "No se distingue la zona. Repite la foto.",
   },
 };
-export function narration(p: SavedHotspot, locale: Locale, tone: Tone | null, voice: string) {
+export function narration(
+  p: SavedHotspot,
+  locale: Locale,
+  tone: Tone | null,
+  voice: string,
+  address: Address = "neutral",
+) {
   const event = p.finding === "aligned" || p.finding === "unclear" ? p.finding : p.zone;
   const key: LineKey = `${event}-${tone ?? "acolhedor"}`;
   const file = voicesByLocale[locale].find(([id]) => id === voice);
   if (p.finding === "custom" || (!p.finding && /^\d+$/.test(p.id)))
     return { line: p.tip, url: null };
+  const variant = key + "-" + address;
+  const phrase = addressed[locale]?.[variant];
   return {
-    line: lines[locale][key],
-    url: file ? "/voices/v2/" + file[0] + "/" + key + ".mp3" : null,
+    line: phrase ?? lines[locale][key],
+    url: file ? "/voices/v2/" + file[0] + "/" + (phrase ? variant : key) + ".mp3" : null,
   };
 }

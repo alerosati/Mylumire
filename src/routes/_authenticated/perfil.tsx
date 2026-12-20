@@ -1,3 +1,4 @@
+import { IdentityFields } from "@/components/app/IdentityFields";
 import { useMirrorDetails } from "@/components/app/MirrorDetails";
 import { EXAMPLE_CHECKIN } from "@/lib/demo-data";
 import { clearPhotos } from "@/lib/mirror/photos";
@@ -76,6 +77,7 @@ function Perfil() {
             onChange={(e) => updatePrefs({ displayName: e.target.value })}
           />
         </div>
+        <IdentityFields value={prefs.identity} onChange={(identity) => updatePrefs({ identity })} />
         <div className="space-y-2">
           <Label htmlFor="p-intent">{t("profile.intent")}</Label>
           <Textarea

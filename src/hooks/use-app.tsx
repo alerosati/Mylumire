@@ -1,3 +1,4 @@
+import { identity } from "@/lib/identity";
 import { accountSync, type SyncStatus } from "@/lib/account-sync";
 import {
   createContext,
@@ -123,15 +124,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
         ]);
         if (ticket !== generation) return;
         const roles = (roleQuery.data ?? []).map((row) => row.role).filter(isRole);
-        const role: Role = owner.data === true
-          ? "admin"
-          : roles.includes("partner")
-            ? "partner"
-            : roles.includes("brand")
-              ? "brand"
-              : "user";
+        const role: Role =
+          owner.data === true
+            ? "admin"
+            : roles.includes("partner")
+              ? "partner"
+              : roles.includes("brand")
+                ? "brand"
+                : "user";
         const next: Session = { mode: "account", userId: user.id, email: user.email ?? null, role };
         sessionRef.current = next;
+        const person = user.user_metadata?.["mylumire_identity"];
+        if (person) snapshot.data.prefs.identity = identity(person.gender, person.address);
         cache.current = snapshot.data;
         language.current = normalizeLocale(snapshot.locale, preferred);
         saveData(user.id, snapshot.data);
@@ -196,8 +200,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (s?.mode === "account") await getSupabase()?.auth.signOut({ scope: "local" });
         reset();
       },
-      updatePrefs: (p) => mutate((d) => ({ ...d, prefs: { ...d.prefs, ...p } })),
-      draftGuide, setDraftGuide,
+      updatePrefs: (p) => {
+        mutate((d) => ({ ...d, prefs: { ...d.prefs, ...p } }));
+        if (p.identity && sessionRef.current)
+          void getSupabase()
+            ?.auth.updateUser({ data: { mylumire_identity: p.identity } })
+            .then(({ error }) => {
+              if (error) setSyncStatus("local");
+            })
+            .catch(() => setSyncStatus("local"));
+      },
+      draftGuide,
+      setDraftGuide,
       saveEntry: (e) => {
         if (e.source !== "example") setDraftGuide(null);
         const entry = sanitizeEntry({ ...e, id: newId(), date: new Date().toISOString() });

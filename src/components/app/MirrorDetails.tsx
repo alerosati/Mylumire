@@ -99,7 +99,8 @@ export function useMirrorDetails(
   const parts = (p: SavedHotspot) =>
     example && pt ? [...styleGuide(p.zone, "routine"), ...p.steps] : p.steps;
   const [selected, setSelected] = useState<number | null>(null);
-  const comment = (p: SavedHotspot) => narration(p, locale, data.prefs.tone, chosen).line;
+  const comment = (p: SavedHotspot) =>
+    narration(p, locale, data.prefs.tone, chosen, data.prefs.identity?.address).line;
   const select = (i: number) => {
     setSelected(i);
     onSelect?.(i);
@@ -128,7 +129,7 @@ export function useMirrorDetails(
       br && (voice === "pf_dora" || voice === "pm_alex") ? clipName(p, brief, example) : null;
     const url =
       p && brief
-        ? narration(p, locale, data.prefs.tone, voice).url
+        ? narration(p, locale, data.prefs.tone, voice, data.prefs.identity?.address).url
         : clip
           ? "/voices/v1/" + voice + "/" + clip + ".mp3"
           : null;

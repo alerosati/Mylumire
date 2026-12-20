@@ -1,3 +1,4 @@
+import { identity, type Identity } from "./identity";
 // Dados locais do aparelho. Guarda apenas texto, ações, datas e coordenadas.
 // Fotos nunca passam por aqui.
 import { FACE_ZONES, type FaceZone } from "./analysis-contract";
@@ -26,6 +27,7 @@ export const TONE_OPTIONS: Tone[] = [
 ];
 
 export type Prefs = {
+  identity: Identity;
   displayName: string;
   onboarded: boolean;
   cameraConsentAt: string | null;
@@ -63,6 +65,7 @@ export type Reminder = { id: string; label: string; time: string; enabled: boole
 export type UserData = { prefs: Prefs; entries: DiaryEntry[]; reminders: Reminder[] };
 
 export const defaultPrefs: Prefs = {
+  identity: identity(null),
   displayName: "",
   onboarded: false,
   cameraConsentAt: null,
@@ -130,6 +133,7 @@ export function loadData(owner: string): UserData {
       prefs: {
         ...defaultPrefs,
         ...parsed.prefs,
+        identity: identity(parsed.prefs?.identity?.gender, parsed.prefs?.identity?.address),
         tone: TONE_OPTIONS.find((v) => v === parsed.prefs?.tone) ?? null,
         focus: asOptions(parsed.prefs?.focus, FOCUS_OPTIONS),
         skinType: asOptions(parsed.prefs?.skinType, SKIN_OPTIONS),

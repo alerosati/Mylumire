@@ -1,3 +1,4 @@
+import { IdentityFields } from "@/components/app/IdentityFields";
 import { BackButton } from "@/components/app/BackButton";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -113,6 +114,10 @@ function Onboarding() {
         {step === 2 ? (
           <div className="space-y-4">
             <h1 className="text-2xl font-semibold">{t("onb.intentTitle")}</h1>
+            <IdentityFields
+              value={data.prefs.identity}
+              onChange={(identity) => updatePrefs({ identity })}
+            />
             <p className="text-muted-foreground">{t("onb.intentText")}</p>
             <Label htmlFor="intent" className="sr-only">
               {t("onb.intentTitle")}

@@ -26,6 +26,6 @@ No modo guiado, as frases por região são ideias para experimentar. A localiza�
 
 ## Vozes
 
-Cada idioma tem 72 textos. São dez regiões e dois resultados compartilhados, cada um em seis temperamentos. Cada texto recebe duas interpretações de voz sintética local Kokoro. O temperamento muda o texto, sem alterar a avaliação. O tom adulto exige escolha explícita. O humor pode brincar com o espelho ou a situação, nunca com o corpo.
+Cada idioma tem 72 textos de base. Em português e espanhol há mais 24 variantes por idioma para cabelo e objetivo atingido. A forma de tratamento é independente da voz e pode ser alterada no Perfil. As demais frases continuam neutras. São dez regiões e dois resultados compartilhados, cada um em seis temperamentos. Cada texto recebe duas interpretações de voz sintética local Kokoro. O temperamento muda o texto, sem alterar a avaliação. O tom adulto exige escolha explícita. O humor pode brincar com o espelho ou a situação, nunca com o corpo.
 
 Os arquivos em public/voices/v2 seguem o padrão voz/região-temperamento.mp3. Ao mudar o texto em src/lib/mirror/lines.ts, gravar novamente nas duas vozes do idioma. Ouvir detalhes é uma ação separada.

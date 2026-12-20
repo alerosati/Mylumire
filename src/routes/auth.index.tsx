@@ -1,3 +1,5 @@
+import { IdentityFields } from "@/components/app/IdentityFields";
+import { identity } from "@/lib/identity";
 import { PasswordInput } from "@/components/app/PasswordInput";
 import { useGoogleProvider } from "@/hooks/use-google-provider";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -40,6 +42,7 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [person, setPerson] = useState(() => identity(null));
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -92,7 +95,11 @@ function AuthPage() {
       password: parsed.data.password,
       options: {
         emailRedirectTo: callbackUrl(),
-        data: { display_name: parsed.data.name, accepted_terms_at: new Date().toISOString() },
+        data: {
+          mylumire_identity: person,
+          display_name: parsed.data.name,
+          accepted_terms_at: new Date().toISOString(),
+        },
       },
     });
     setBusy(false);
@@ -217,7 +224,10 @@ function AuthPage() {
                 {t("auth.google")}
               </button>
               {googleEnabled === false && (
-                <p className="mt-3 text-center text-sm leading-relaxed text-muted-foreground" role="status">
+                <p
+                  className="mt-3 text-center text-sm leading-relaxed text-muted-foreground"
+                  role="status"
+                >
                   {t("auth.googlePending")}
                 </p>
               )}
@@ -294,6 +304,7 @@ function AuthPage() {
                         onChange={(e) => setName(e.target.value)}
                       />
                     </div>
+                    <IdentityFields value={person} onChange={setPerson} />
                     {emailField("signup-email")}
                     <div className="space-y-2">
                       <Label htmlFor="signup-password">{t("auth.password")}</Label>
