@@ -91,7 +91,7 @@ function CheckIn() {
           const left = pos.left < 50;
           const label = t(
             h.zone === "cabelo_raiz"
-              ? t("zone.cabelo_raiz")
+              ? "zone.cabelo_raiz"
               : h.zone === "olhos"
                 ? "pin.eyes"
                 : h.zone === "bochechas"
