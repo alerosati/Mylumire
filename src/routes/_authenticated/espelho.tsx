@@ -20,7 +20,6 @@ import {
 } from "lucide-react";
 import { Screen, SoftCard } from "@/components/app/Screen";
 import { Button } from "@/components/ui/button";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useApp } from "@/hooks/use-app";
 import { pageHead } from "@/lib/head";
 import type { MessageKey } from "@/lib/i18n";
@@ -39,7 +38,6 @@ const FRAME_ASPECT = 3 / 4;
 
 type Phase = "starting" | "model" | "live" | "preview" | "error";
 type CameraError = "denied" | "unavailable" | "model";
-type Light = "off" | "5200" | "4500";
 type Quality = ReturnType<typeof evaluateQuality>;
 
 function EspelhoPage() {
@@ -89,7 +87,6 @@ function MirrorCamera() {
   const generation = useRef(0);
   const [stable, setStable] = useState(false);
   const [quality, setQuality] = useState<Quality | null>(null);
-  const [light, setLight] = useState<Light>("off");
   const [shotUrl, setShotUrl] = useState<string | null>(null);
 
   const stopCamera = useCallback(() => {
@@ -128,7 +125,12 @@ function MirrorCamera() {
       let stream: MediaStream;
       try {
         stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "user", width: { ideal: 960 }, height: { ideal: 1280 } },
+          video: {
+            facingMode: "user",
+            width: { ideal: 1440 },
+            height: { ideal: 1920 },
+            frameRate: { ideal: 30, max: 30 },
+          },
           audio: false,
         });
       } catch (err) {
@@ -315,16 +317,6 @@ function MirrorCamera() {
 
   return (
     <Screen>
-      {cameraOn && light !== "off" ? (
-        <div
-          aria-hidden
-          className={cn(
-            "fixed inset-0 -z-10",
-            light === "5200" ? "bg-light-5200" : "bg-light-4500",
-          )}
-        />
-      ) : null}
-
       <header className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <BackButton fallback="/perfil" onBack={phase === "preview" ? retake : undefined} />
@@ -345,8 +337,6 @@ function MirrorCamera() {
             cameraOn
               ? "aspect-[3/4] max-w-[min(100%,42dvh)] overflow-hidden vanity-frame"
               : "overflow-hidden",
-            cameraOn && light === "5200" && "ring-[10px] ring-light-5200",
-            cameraOn && light === "4500" && "ring-[10px] ring-light-4500",
           )}
         >
           <video
@@ -450,39 +440,6 @@ function MirrorCamera() {
               );
             })}
           </ul>
-
-          <div className="mt-1 flex items-center justify-center gap-2">
-            <Sun size={16} className="text-primary" aria-hidden />
-            <span id="light-label" className="sr-only">
-              {t("mirror.light")}
-            </span>
-            <ToggleGroup
-              type="single"
-              value={light}
-              onValueChange={(v) => v && setLight(v as Light)}
-              aria-labelledby="light-label"
-              className="light-track rounded-full bg-muted p-1"
-            >
-              <ToggleGroupItem
-                value="off"
-                className="h-9 rounded-full px-3 text-xs data-[state=on]:bg-card"
-              >
-                {t("mirror.lightOff")}
-              </ToggleGroupItem>
-              <ToggleGroupItem
-                value="5200"
-                className="h-9 rounded-full px-3 text-xs data-[state=on]:bg-card"
-              >
-                5200 K
-              </ToggleGroupItem>
-              <ToggleGroupItem
-                value="4500"
-                className="h-9 rounded-full px-3 text-xs data-[state=on]:bg-card"
-              >
-                4500 K
-              </ToggleGroupItem>
-            </ToggleGroup>
-          </div>
 
           <LiveTools active={tool} choose={setTool} />
         </>

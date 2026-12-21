@@ -53,7 +53,7 @@ export async function prepareShot(source: HTMLVideoElement | ImageBitmap): Promi
     h = video ? source.videoHeight : source.height;
   if (!w || !h) throw Error("invalid");
   const crop = coverCrop(w, h, 0.75);
-  const size = fitWithin(crop.sw, crop.sh, 768);
+  const size = fitWithin(crop.sw, crop.sh, 1200);
   const canvas = document.createElement("canvas");
   canvas.width = size.width;
   canvas.height = size.height;
@@ -92,11 +92,11 @@ export async function prepareShot(source: HTMLVideoElement | ImageBitmap): Promi
     live: video,
   });
   if (!quality.ok) throw Error(quality.issues[0]);
-  for (const q of [0.84, 0.7, 0.55]) {
+  for (const q of [0.92, 0.86, 0.8, 0.72]) {
     const blob = await new Promise<Blob | null>((resolve) =>
       canvas.toBlob(resolve, "image/jpeg", q),
     );
-    if (blob && blob.size <= 400000) {
+    if (blob && blob.size <= 1200000) {
       const path = (ids: number[]) =>
         ids
           .map((id, i) => {
