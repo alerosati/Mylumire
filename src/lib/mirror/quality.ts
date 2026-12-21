@@ -3,6 +3,7 @@ export type FaceBox = { cx: number; cy: number; w: number; h: number };
 
 export type FrameMetrics = {
   faces: number;
+  live?: boolean;
   /** Caixa do rosto em coordenadas normalizadas do quadro 3:4 visível. */
   box: FaceBox | null;
   /** Luminância média, 0 a 255. */
@@ -46,9 +47,16 @@ export function evaluateQuality(m: FrameMetrics): {
   else if (m.faces > 1) issues.push("multiple_faces");
 
   if (m.box && m.faces === 1) {
-    if (m.box.h < L.minFaceHeight) issues.push("too_far");
+    if (m.live && (m.box.w > 0.73 || m.box.h > 0.72)) issues.push("too_close");
+    else if (m.box.h < L.minFaceHeight) issues.push("too_far");
     else if (m.box.h > L.maxFaceHeight) issues.push("too_close");
     if (
+      (m.live &&
+        (Math.abs(m.box.cx - 0.5) > 0.075 ||
+          Math.abs(m.box.cy - 0.47) > 0.075 ||
+          m.box.cy + m.box.h / 2 > 0.83 ||
+          m.box.cy - m.box.h / 2 < 0.11 ||
+          Math.abs(m.box.cx - 0.5) + m.box.w / 2 > 0.38)) ||
       Math.abs(m.box.cx - L.centerX) > L.maxOffsetX ||
       Math.abs(m.box.cy - L.centerY) > L.maxOffsetY
     )
@@ -61,7 +69,12 @@ export function evaluateQuality(m: FrameMetrics): {
   const has = (i: QualityIssue) => issues.includes(i);
   const checks: QualityChecks = {
     face: !has("no_face") && !has("multiple_faces"),
-    framing: !has("no_face") && !has("multiple_faces") && !has("too_far") && !has("too_close") && !has("off_center"),
+    framing:
+      !has("no_face") &&
+      !has("multiple_faces") &&
+      !has("too_far") &&
+      !has("too_close") &&
+      !has("off_center"),
     light: !has("too_dark") && !has("too_bright"),
     sharpness: !has("blurry"),
   };
@@ -92,7 +105,10 @@ export function measurePixels(
     for (let x = 1; x < width - 1; x++) {
       const i = y * width + x;
       const lap =
-        (gray[i - 1] ?? 0) + (gray[i + 1] ?? 0) + (gray[i - width] ?? 0) + (gray[i + width] ?? 0) -
+        (gray[i - 1] ?? 0) +
+        (gray[i + 1] ?? 0) +
+        (gray[i - width] ?? 0) +
+        (gray[i + width] ?? 0) -
         4 * (gray[i] ?? 0);
       lapSum += lap;
       lapSq += lap * lap;

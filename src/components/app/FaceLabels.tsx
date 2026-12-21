@@ -6,8 +6,10 @@ export function FaceLabels({
   selected,
   guide,
   select,
+  direct = false,
 }: {
   points: SavedHotspot[];
+  direct?: boolean;
   selected: number | null;
   guide: string | undefined;
   select: (i: number) => void;
@@ -59,8 +61,9 @@ export function FaceLabels({
             const left = col === 0,
               i = points.indexOf(p);
             const y = (last = Math.min(row ? 0.74 : 0.595, Math.max(0.19, p.y, last + 0.145)));
-            const label =
-              p.zone === "olhos"
+            const label = direct
+              ? t(`zone.${p.zone}`)
+              : p.zone === "olhos"
                 ? t("pin.eyes")
                 : p.zone === "bochechas"
                   ? t("pin.cheek")

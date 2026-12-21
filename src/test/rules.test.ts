@@ -88,3 +88,9 @@ describe("contrato da análise", () => {
     expect(analysisResponseSchema.safeParse({ overall_summary: "ok", hotspots: [{ ...base, face_zone: "olhos", x: 1.4 }] }).success).toBe(false);
   });
 });
+it("requires a centered live face and leaves gallery tolerance intact",()=>{
+ const low={...good,box:{...good.box!,cy:.61}};
+ expect(evaluateQuality(low).ok).toBe(true);
+ expect(evaluateQuality({...low,live:true}).checks.framing).toBe(false);
+ expect(evaluateQuality({...good,live:true}).ok).toBe(true);
+});

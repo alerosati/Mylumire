@@ -365,3 +365,24 @@
  .mirror-label:nth-of-type(3n){animation-delay:.16s}
  @keyframes mirror-reveal {from {opacity:0} to {opacity:1}}
 }
+
+/* Espelho de penteadeira */
+.vanity-frame,.vanity-result {
+ box-shadow:var(--tw-ring-shadow,0 0 transparent),0 0 0 1px #b59971,0 0 0 3px #fff8e9,0 0 0 5px #d6bea0,0 0 0 6px #af967650,0 13px 28px -12px #284a4066;
+}
+.vanity-frame {border-radius:50% 50% 46% 46% / 42% 42% 39% 39%;}
+.vanity-result {border-radius: 21% 21% 12% 12% / 13% 13% 9% 9%;}
+.vanity-checks {display:flex;align-items:center;justify-content:space-evenly;margin:.45rem auto 0;max-width:24rem;color:var(--muted-foreground);font-size:clamp(10px,2.9vw,12px);gap:2px}
+.vanity-checks li {position:relative;display:flex;align-items:center;gap:4px;min-height:24px;}
+.vanity-checks [data-ok=true] {color:var(--primary);font-weight:600}
+.vanity-checks svg+svg {position:absolute;left:9px;top:0;background:var(--primary);stroke:white;border-radius:50%;stroke-width:3px;}
+.studio-tabs {display:flex;justify-content:center;gap:4px;margin:0 auto 14px;padding:4px;background:var(--secondary);border-radius:3rem;width:fit-content}
+.studio-tabs button {display:flex;gap:6px;align-items:center;justify-content:center;padding:0 14px;height:38px;font-size:13px;border-radius:2rem;font-weight:600}
+.studio-tabs button[aria-pressed=true]{background:var(--card);color:var(--primary);box-shadow:0 2px 7px #2a554429}
+.studio-tool,.studio-swatch {display:flex;flex-direction:column;align-items:center;gap:5px;justify-content:start;color:var(--foreground);font-size:clamp(10px,2.8vw,12px);font-weight:500;overflow-wrap:anywhere}
+.studio-tool span,.studio-swatch span{display:grid;place-items:center;border-radius:50%;position:relative;}
+.studio-tool span{width:48px;height:48px;color:#395e54;background:linear-gradient(140deg,#fffffb,#d7e8e0);box-shadow:inset 1px 1px white,0 2px 3px #2a554425}
+.studio-tool:nth-child(even) span{background:linear-gradient(135deg,#fffbf3,#f1dfd3);color:#845841}
+.studio-tool[aria-pressed=true] span,.studio-swatch[aria-pressed=true] span{outline:2px solid var(--primary);outline-offset:2px}
+.studio-swatch span{width:32px;height:32px;box-shadow:inset 0 0 0 1px #31201221,inset 1px 3px 5px #ffffff42}
+@media(max-width:360px){.vanity-checks li{flex-direction:column;gap:1px}.vanity-checks svg+svg{left:52%}.studio-tool,.studio-swatch{font-size:9px}}

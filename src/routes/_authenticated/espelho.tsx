@@ -1,3 +1,4 @@
+import { LiveTools } from "@/components/app/TryOn";
 import { PersonalMirror } from "@/components/app/PersonalMirror";
 import { prepareShot, stableFrame, type Shot } from "@/lib/mirror/capture";
 import { toast } from "sonner";
@@ -8,7 +9,11 @@ import {
   Camera,
   CameraOff,
   Check,
-  CircleDashed,
+  ScanFace,
+  Scan,
+  Sun,
+  Focus,
+  ImageIcon,
   RotateCcw,
   ShieldCheck,
   WifiOff,
@@ -72,6 +77,7 @@ function EspelhoPage() {
 
 function MirrorCamera() {
   const { t } = useApp();
+  const [tool, setTool] = useState<number | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const shotRef = useRef<string | null>(null);
@@ -199,7 +205,13 @@ function MirrorCamera() {
         const rh = Math.max(8, Math.min(probe.height - ry, Math.floor(region.h * probe.height)));
         const pixels = ctx.getImageData(rx, ry, rw, rh);
         const { luminance, sharpness } = measurePixels(pixels.data, rw, rh);
-        const q = evaluateQuality({ faces: landmarks.length, box, luminance, sharpness });
+        const q = evaluateQuality({
+          live: true,
+          faces: landmarks.length,
+          box,
+          luminance,
+          sharpness,
+        });
         setQuality(q);
         setStable(steady(q.ok ? box : null, performance.now()));
       }, 220);
@@ -325,11 +337,14 @@ function MirrorCamera() {
         </Button>
       </header>
       {shot && shotUrl ? (
-        <PersonalMirror shot={shot} url={shotUrl} retake={retake} />
+        <PersonalMirror initialTool={tool} shot={shot} url={shotUrl} retake={retake} />
       ) : (
         <div
           className={cn(
-            "relative mx-auto mt-3 aspect-[3/4] w-full max-w-[min(100%,48dvh)] overflow-hidden rounded-[2rem] mirror-frame",
+            "relative mx-auto mt-2 w-full rounded-[2rem] mirror-frame",
+            cameraOn
+              ? "aspect-[3/4] max-w-[min(100%,42dvh)] overflow-hidden vanity-frame"
+              : "overflow-hidden",
             cameraOn && light === "5200" && "ring-[10px] ring-light-5200",
             cameraOn && light === "4500" && "ring-[10px] ring-light-4500",
           )}
@@ -339,7 +354,10 @@ function MirrorCamera() {
             playsInline
             muted
             aria-label={t("mirror.title")}
-            className={cn("size-full -scale-x-100 object-cover", !cameraOn && "hidden")}
+            className={cn(
+              "absolute inset-0 size-full -scale-x-100 object-cover",
+              !cameraOn && "hidden",
+            )}
           />
           {cameraOn ? (
             <>
@@ -361,7 +379,7 @@ function MirrorCamera() {
               <p
                 role="status"
                 aria-live="polite"
-                className="absolute inset-x-4 bottom-11 rounded-full bg-scrim px-4 py-2.5 text-center text-sm font-medium text-on-photo backdrop-blur-sm"
+                className="absolute inset-x-[13%] bottom-[10%] rounded-3xl bg-scrim px-2 py-1.5 text-center text-xs font-medium text-on-photo backdrop-blur-sm"
               >
                 {processing
                   ? t("mirror.checking")
@@ -400,7 +418,7 @@ function MirrorCamera() {
         <>
           <Button
             size="icon-touch"
-            className="raised-action relative z-10 mx-auto -mt-8 flex size-[4.5rem] border-4 border-card [&_svg]:size-8"
+            className="raised-action relative z-10 mx-auto -mt-7 flex size-[3.6rem] border-4 border-card [&_svg]:size-6"
             aria-label={t("mirror.capture")}
             title={t("mirror.capture")}
             disabled={processing || phase !== "live" || !stable || !quality?.ok}
@@ -408,28 +426,34 @@ function MirrorCamera() {
           >
             <Camera aria-hidden />
           </Button>
-          <ul className="mt-4 grid grid-cols-2 gap-2">
-            {checks.map((c) => (
-              <li
-                key={c.key}
-                className={cn(
-                  "flex items-center gap-2 rounded-full px-3 py-2 text-sm",
-                  c.ok ? "bg-secondary font-medium" : "bg-muted text-muted-foreground",
-                )}
-              >
-                {c.ok ? (
-                  <Check className="size-4 text-success" aria-hidden />
-                ) : (
-                  <CircleDashed className="size-4" aria-hidden />
-                )}
-                {t(c.key)}
-                <span className="sr-only">{c.ok ? ": ok" : ": pendente"}</span>
-              </li>
-            ))}
+          <ul className="vanity-checks">
+            {checks.map((c, i) => {
+              const Icon = [ScanFace, Scan, Sun, Focus][i]!;
+              return (
+                <li key={c.key} data-ok={c.ok} title={t(c.key)}>
+                  <Icon size={16} aria-hidden />
+                  {c.ok && <Check size={11} aria-hidden />}
+                  <span aria-hidden>
+                    {
+                      [
+                        t("studio.face"),
+                        t("studio.frame"),
+                        t("mirror.checkLight"),
+                        t("mirror.checkSharpness"),
+                      ][i]
+                    }
+                  </span>
+                  <span className="sr-only">
+                    {t(c.key)} {c.ok ? "✓" : "…"}
+                  </span>
+                </li>
+              );
+            })}
           </ul>
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-            <span id="light-label" className="text-sm font-medium">
+          <div className="mt-1 flex items-center justify-center gap-2">
+            <Sun size={16} className="text-primary" aria-hidden />
+            <span id="light-label" className="sr-only">
               {t("mirror.light")}
             </span>
             <ToggleGroup
@@ -441,46 +465,52 @@ function MirrorCamera() {
             >
               <ToggleGroupItem
                 value="off"
-                className="h-11 rounded-full px-3 text-sm data-[state=on]:bg-card"
+                className="h-9 rounded-full px-3 text-xs data-[state=on]:bg-card"
               >
                 {t("mirror.lightOff")}
               </ToggleGroupItem>
               <ToggleGroupItem
                 value="5200"
-                className="h-11 rounded-full px-3 text-sm data-[state=on]:bg-card"
+                className="h-9 rounded-full px-3 text-xs data-[state=on]:bg-card"
               >
                 5200 K
               </ToggleGroupItem>
               <ToggleGroupItem
                 value="4500"
-                className="h-11 rounded-full px-3 text-sm data-[state=on]:bg-card"
+                className="h-9 rounded-full px-3 text-xs data-[state=on]:bg-card"
               >
                 4500 K
               </ToggleGroupItem>
             </ToggleGroup>
           </div>
 
-          <Button asChild variant="ghost" size="touch" className="mt-1 w-full">
-            <Link to="/check-in">{t("mirror.example")}</Link>
-          </Button>
+          <LiveTools active={tool} choose={setTool} />
         </>
       ) : null}
 
       {!shot && (
-        <label className="relative mt-3 flex min-h-12 cursor-pointer items-center justify-center rounded-full border border-input bg-card text-sm font-medium focus-within:ring-2 focus-within:ring-primary">
-          {processing ? t("mirror.checking") : t("mirror.gallery")}
-          <input
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            disabled={processing}
-            className="absolute inset-0 size-full cursor-pointer opacity-0"
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              e.target.value = "";
-              if (file) void capture(file);
-            }}
-          />
-        </label>
+        <div className="mt-2 flex items-center justify-evenly gap-2 text-center text-xs text-primary font-semibold">
+          {cameraOn && (
+            <Link className="py-3" to="/check-in">
+              {t("mirror.example")}
+            </Link>
+          )}
+          <label className="relative flex min-h-11 cursor-pointer items-center gap-1 justify-center focus-within:ring-2 focus-within:ring-primary">
+            <ImageIcon size={16} />
+            {processing ? t("mirror.checking") : t("mirror.gallery")}
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              disabled={processing}
+              className="absolute inset-0 size-full cursor-pointer opacity-0"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (file) void capture(file);
+              }}
+            />
+          </label>
+        </div>
       )}
     </Screen>
   );

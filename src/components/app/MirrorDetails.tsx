@@ -316,7 +316,7 @@ export function useMirrorDetails(
       )}
     </Dialog>
   );
-  const preview = (p: SavedHotspot, i: number) => (
+  const preview = (p: SavedHotspot, i: number, tip?: string) => (
     <>
       <svg aria-hidden="true" className="absolute inset-0 size-full pointer-events-none">
         <line
@@ -339,7 +339,9 @@ export function useMirrorDetails(
       >
         <span aria-live="polite" className="flex-1">
           <strong className="block">{t(`zone.${p.zone}`)}</strong>
-          <span className="block text-xs leading-snug">{comment(p)}</span>
+          <span className="block text-xs leading-snug">
+            {tip ?? (!example && !p.finding ? t(`quick.${p.zone}`) : comment(p))}
+          </span>
         </span>
         <button
           type="button"
@@ -354,5 +356,5 @@ export function useMirrorDetails(
       </div>
     </>
   );
-  return { open, select, selected, sound, popup, preview, voicePicker };
+  return { stop, open, select, selected, sound, popup, preview, voicePicker };
 }

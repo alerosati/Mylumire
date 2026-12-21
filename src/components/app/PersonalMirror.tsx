@@ -1,3 +1,4 @@
+import { useStudio } from "./TryOn";
 import { FaceLabels } from "./FaceLabels";
 import { useMirrorDetails } from "./MirrorDetails";
 import { styleGuide } from "@/lib/mirror/style";
@@ -17,10 +18,12 @@ import { Button } from "@/components/ui/button";
 import { SoftCard } from "./Screen";
 
 export function PersonalMirror({
+  initialTool,
   shot,
   url,
   retake,
 }: {
+  initialTool?: number | null;
   shot: Shot;
   url: string;
   retake: () => void;
@@ -39,6 +42,19 @@ export function PersonalMirror({
   const [done, setDone] = useState<string[]>([]);
   const [time, setTime] = useState("08:00");
   const details = useMirrorDetails(plan?.points ?? [], plan?.summary ?? "", false, setActive);
+  const selectedZone = plan?.points[active]?.zone;
+  const preferred =
+    details.selected !== null && selectedZone
+      ? new Map([
+          ["cabelo_raiz", 0],
+          ["sobrancelhas", 1],
+          ["cilios", 2],
+          ["olhos", 2],
+          ["labios", 3],
+          ["bochechas", 3],
+        ]).get(selectedZone)
+      : undefined;
+  const studio = useStudio(shot, initialTool ?? null, details.stop, preferred);
   const live = useRef(true);
   const { prefs } = data;
   const point = plan?.points[active];
@@ -153,9 +169,16 @@ export function PersonalMirror({
   };
   return (
     <>
-      <figure className="mirror-frame relative mx-auto mt-3 aspect-[3/4] w-full max-w-[min(100%,54dvh)] [container-type:inline-size] overflow-hidden rounded-[2rem]">
+      {studio.tabs}
+      <figure
+        className={
+          "mirror-frame relative isolate mx-auto mt-2 aspect-[3/4] w-full max-w-[min(100%,43dvh)] [container-type:inline-size] overflow-hidden " +
+          (studio.enabled || !plan ? "vanity-frame" : "vanity-result")
+        }
+      >
         <img src={url} alt={t("mirror.previewAlt")} className="size-full object-cover" />
-        {plan && point && (
+        {studio.overlay}
+        {!studio.enabled && plan && point && (
           <>
             <figcaption className="absolute left-4 top-4 rounded-full bg-scrim px-3 py-1 text-xs text-white">
               {plan.ai ? "IA" : t("mirror.guided")}{" "}
@@ -166,163 +189,172 @@ export function PersonalMirror({
                 </>
               )}
             </figcaption>
-            <div className="absolute top-3 right-3 z-30">{details.sound(point)}</div>
+            <div className="absolute top-4 right-4 z-30">{details.sound(point)}</div>
             <FaceLabels
+              direct
               points={plan.points}
               selected={details.selected}
               select={select}
               guide={shot.guide}
             />
-            {details.selected !== null && details.preview(point, active)}
+            {details.selected !== null &&
+              details.preview(point, active, plan.ai ? point.tip : undefined)}
           </>
         )}{" "}
       </figure>
-      {plan && (
-        <div className="relative z-30 -mt-2 flex gap-2 rounded-full bg-card/95 p-1.5 shadow-soft">
-          <Button variant="outline" size="touch" disabled={busy} onClick={retake}>
-            {t("mirror.retake")}
-          </Button>
-          <Button size="touch" className="flex-1" disabled={busy} onClick={save}>
-            {t("checkin.save")}
-          </Button>
-        </div>
-      )}
-      {details.popup}
-      {!plan || !point ? (
-        <div className="mt-5 space-y-4">
-          <fieldset>
-            <legend className="font-display text-lg font-semibold">{t("mirror.intent")}</legend>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {goals.map((g) => (
-                <Button
-                  key={g}
-                  className="care-choice min-h-11 rounded-full"
-                  aria-pressed={g === goal}
-                  variant={g === goal ? "default" : "outline"}
-                  onClick={() => setGoal(g)}
-                >
-                  {t(`mirror.${g}`)}
-                </Button>
-              ))}
+      {studio.editor}
+      {!studio.enabled && (
+        <>
+          {plan && (
+            <div className="relative z-30 -mt-2 flex gap-2 rounded-full bg-card/95 p-1.5 shadow-soft">
+              <Button variant="outline" size="touch" disabled={busy} onClick={retake}>
+                {t("mirror.retake")}
+              </Button>
+              <Button size="touch" className="flex-1" disabled={busy} onClick={save}>
+                {t("checkin.save")}
+              </Button>
             </div>
-          </fieldset>
-          <label className="flex min-h-11 items-center gap-3 text-sm">
-            <input
-              type="checkbox"
-              className="size-5 accent-primary"
-              checked={beard}
-              onChange={(e) => setBeard(e.target.checked)}
-            />
-            {t("mirror.barba")}
-          </label>
-          <Button size="touch" className="raised-action w-full" disabled={busy} onClick={guide}>
-            {t("mirror.guide")}
-          </Button>
-          <p className="text-center text-xs leading-relaxed text-muted-foreground">
-            {t("mirror.private")}
-          </p>
-          {integrations.analysis && (
+          )}
+          {details.popup}
+          {!plan || !point ? (
+            <div className="mt-5 space-y-4">
+              <fieldset>
+                <legend className="font-display text-lg font-semibold">{t("mirror.intent")}</legend>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {goals.map((g) => (
+                    <Button
+                      key={g}
+                      className="care-choice min-h-11 rounded-full"
+                      aria-pressed={g === goal}
+                      variant={g === goal ? "default" : "outline"}
+                      onClick={() => setGoal(g)}
+                    >
+                      {t(`mirror.${g}`)}
+                    </Button>
+                  ))}
+                </div>
+              </fieldset>
+              <label className="flex min-h-11 items-center gap-3 text-sm">
+                <input
+                  type="checkbox"
+                  className="size-5 accent-primary"
+                  checked={beard}
+                  onChange={(e) => setBeard(e.target.checked)}
+                />
+                {t("mirror.barba")}
+              </label>
+              <Button size="touch" className="raised-action w-full" disabled={busy} onClick={guide}>
+                {t("mirror.guide")}
+              </Button>
+              <p className="text-center text-xs leading-relaxed text-muted-foreground">
+                {t("mirror.private")}
+              </p>
+              {integrations.analysis && (
+                <>
+                  <p className="text-sm">{t("mirror.aiNotice")}</p>
+                  <Button size="touch" disabled={busy} className="w-full" onClick={analyze}>
+                    {busy ? t("mirror.checking") : t("mirror.ai")}
+                  </Button>
+                </>
+              )}
+            </div>
+          ) : (
             <>
-              <p className="text-sm">{t("mirror.aiNotice")}</p>
-              <Button size="touch" disabled={busy} className="w-full" onClick={analyze}>
-                {busy ? t("mirror.checking") : t("mirror.ai")}
+              {details.voicePicker(point)}
+              <div className="my-3 flex items-center justify-between">
+                <h2 className="font-semibold">{t("mirror.regions")}</h2>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {plan.points.map((p, i) => (
+                  <Button
+                    className="min-h-11 rounded-full px-3"
+                    key={p.id}
+                    aria-pressed={i === details.selected}
+                    variant={i === details.selected ? "default" : "secondary"}
+                    onClick={() => select(i)}
+                  >
+                    {t(`zone.${p.zone}`)}
+                  </Button>
+                ))}
+              </div>
+              <SoftCard className="mt-4 space-y-3">
+                <p className="font-semibold">{point.title}</p>
+                <p aria-live="polite">{point.tip}</p>
+                <Button variant="secondary" onClick={() => details.open(active)}>
+                  {t("checkin.steps")}
+                  <ChevronRight />
+                </Button>{" "}
+                <div className="flex flex-wrap items-center gap-2 border-t pt-3">
+                  <input
+                    className="min-h-11 rounded-xl bg-muted px-2"
+                    aria-label={t("diary.reminderTime")}
+                    type="time"
+                    value={time}
+                    onChange={(e) => setTime(e.target.value)}
+                  />
+                  <Button
+                    variant="outline"
+                    disabled={!time}
+                    onClick={() => {
+                      addReminder(point.tip, time);
+                      toast.success(t("mirror.reminded"));
+                    }}
+                  >
+                    <BellPlus />
+                    {t("mirror.remind")}
+                  </Button>
+                </div>
+              </SoftCard>
+              <SoftCard className="mt-4">
+                <h2 className="font-semibold">{t("checkin.checklist")}</h2>
+                {plan.points.slice(0, 3).map((p) => (
+                  <label key={p.id} className="flex min-h-12 items-center gap-3 py-2 text-sm">
+                    <input
+                      type="checkbox"
+                      className="size-5 shrink-0 accent-primary"
+                      checked={done.includes(p.id)}
+                      onChange={(e) =>
+                        setDone(
+                          e.target.checked ? [...done, p.id] : done.filter((id) => id !== p.id),
+                        )
+                      }
+                    />
+                    {p.tip}
+                  </label>
+                ))}
+              </SoftCard>
+              <label className="my-4 flex gap-3 text-sm">
+                <input
+                  className="size-5 shrink-0 accent-primary"
+                  type="checkbox"
+                  checked={copy}
+                  onChange={(e) => setCopy(e.target.checked)}
+                />
+                <span>
+                  {t("mirror.copy")}
+                  <small className="mt-1 block text-muted-foreground">{t("mirror.copyNote")}</small>
+                </span>
+              </label>
+              <Button size="touch" disabled={busy} className="raised-action w-full" onClick={save}>
+                <Check />
+                {t("checkin.save")}
               </Button>
             </>
           )}
-        </div>
-      ) : (
-        <>
-          {details.voicePicker(point)}
-          <div className="my-3 flex items-center justify-between">
-            <h2 className="font-semibold">{t("mirror.regions")}</h2>
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {plan.points.map((p, i) => (
-              <Button
-                className="min-h-11 rounded-full px-3"
-                key={p.id}
-                aria-pressed={i === details.selected}
-                variant={i === details.selected ? "default" : "secondary"}
-                onClick={() => select(i)}
-              >
-                {t(`zone.${p.zone}`)}
-              </Button>
-            ))}
-          </div>
-          <SoftCard className="mt-4 space-y-3">
-            <p className="font-semibold">{point.title}</p>
-            <p aria-live="polite">{point.tip}</p>
-            <Button variant="secondary" onClick={() => details.open(active)}>
-              {t("checkin.steps")}
-              <ChevronRight />
-            </Button>{" "}
-            <div className="flex flex-wrap items-center gap-2 border-t pt-3">
-              <input
-                className="min-h-11 rounded-xl bg-muted px-2"
-                aria-label={t("diary.reminderTime")}
-                type="time"
-                value={time}
-                onChange={(e) => setTime(e.target.value)}
-              />
-              <Button
-                variant="outline"
-                disabled={!time}
-                onClick={() => {
-                  addReminder(point.tip, time);
-                  toast.success(t("mirror.reminded"));
-                }}
-              >
-                <BellPlus />
-                {t("mirror.remind")}
-              </Button>
-            </div>
-          </SoftCard>
-          <SoftCard className="mt-4">
-            <h2 className="font-semibold">{t("checkin.checklist")}</h2>
-            {plan.points.slice(0, 3).map((p) => (
-              <label key={p.id} className="flex min-h-12 items-center gap-3 py-2 text-sm">
-                <input
-                  type="checkbox"
-                  className="size-5 shrink-0 accent-primary"
-                  checked={done.includes(p.id)}
-                  onChange={(e) =>
-                    setDone(e.target.checked ? [...done, p.id] : done.filter((id) => id !== p.id))
-                  }
-                />
-                {p.tip}
-              </label>
-            ))}
-          </SoftCard>
-          <label className="my-4 flex gap-3 text-sm">
-            <input
-              className="size-5 shrink-0 accent-primary"
-              type="checkbox"
-              checked={copy}
-              onChange={(e) => setCopy(e.target.checked)}
-            />
-            <span>
-              {t("mirror.copy")}
-              <small className="mt-1 block text-muted-foreground">{t("mirror.copyNote")}</small>
-            </span>
-          </label>
-          <Button size="touch" disabled={busy} className="raised-action w-full" onClick={save}>
-            <Check />
-            {t("checkin.save")}
-          </Button>
+          {!plan && (
+            <Button
+              variant="ghost"
+              size="touch"
+              disabled={busy}
+              className="mt-3 w-full"
+              onClick={retake}
+            >
+              <RotateCcw />
+              {t("mirror.retake")}
+            </Button>
+          )}
         </>
-      )}
-      {!plan && (
-        <Button
-          variant="ghost"
-          size="touch"
-          disabled={busy}
-          className="mt-3 w-full"
-          onClick={retake}
-        >
-          <RotateCcw />
-          {t("mirror.retake")}
-        </Button>
-      )}
+      )}{" "}
     </>
   );
 }

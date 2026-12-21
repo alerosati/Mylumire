@@ -3,9 +3,9 @@ import { coverCrop, fitWithin } from "./hotspots";
 import { evaluateQuality, measurePixels, type FaceBox } from "./quality";
 import type { FaceZone } from "../analysis-contract";
 
-type Point = { x: number; y: number };
+export type Point = { x: number; y: number };
 export type Pins = Record<FaceZone, Point>;
-export type Shot = { blob: Blob; pins: Pins; guide?: string };
+export type Shot = { blob: Blob; mesh?: Point[]; pins: Pins; guide?: string };
 export function stableFrame() {
   let start = 0,
     last = 0,
@@ -89,6 +89,7 @@ export async function prepareShot(source: HTMLVideoElement | ImageBitmap): Promi
     faces: 1,
     box: { cx: x + width / 2, cy: y + height / 2, w: width, h: height },
     ...measurePixels(region.data, region.width, region.height),
+    live: video,
   });
   if (!quality.ok) throw Error(quality.issues[0]);
   for (const q of [0.84, 0.7, 0.55]) {
@@ -105,6 +106,7 @@ export async function prepareShot(source: HTMLVideoElement | ImageBitmap): Promi
           .join(" ");
       return {
         blob,
+        mesh: points.map(({ x, y }) => ({ x, y })),
         pins: pinsFor(points),
         guide:
           path([
