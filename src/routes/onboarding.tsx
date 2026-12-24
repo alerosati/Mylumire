@@ -40,7 +40,7 @@ function Onboarding() {
   useEffect(() => {
     if (!ready) return;
     if (!session) void navigate({ to: "/auth", replace: true });
-    else if (data.prefs.onboarded) void navigate({ to: "/espelho", replace: true });
+    else if (data.prefs.onboarded) void navigate({ to: "/scanner", replace: true });
   }, [ready, session, data.prefs.onboarded, navigate]);
 
   if (!ready || !session || data.prefs.onboarded) return <Splash />;
@@ -62,7 +62,7 @@ function Onboarding() {
       skinType: skin,
       tone,
     });
-    void navigate({ to: "/espelho", replace: true });
+    void navigate({ to: "/scanner", replace: true });
   };
 
   return (
@@ -84,9 +84,38 @@ function Onboarding() {
           <div className="space-y-5">
             <Logo className="mx-auto w-36" priority />
             <div className="text-center">
-              <h1 className="text-2xl font-semibold">{t("onb.welcomeTitle")}</h1>
-              <p className="mt-2 text-muted-foreground">{t("onb.welcomeText")}</p>
+              <h1 className="text-2xl font-semibold">Como o Mylumire ajuda você?</h1>
+              <p className="mt-2 text-muted-foreground">
+                Você fotografa os ingredientes de um cosmético e recebe uma explicação simples para
+                decidir se ele faz sentido na sua rotina.
+              </p>
             </div>
+            <SoftCard className="space-y-4">
+              <div>
+                <p className="font-semibold">1. Confira antes de comprar</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Aponte a câmera para o verso da embalagem. O Mylumire lê a lista de ingredientes e
+                  mostra pontos que merecem sua atenção.
+                </p>
+              </div>
+              <div>
+                <p className="font-semibold">2. Organize o que você já usa</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Na sua bancada, você registra produtos, horários e validade depois de abrir.
+                </p>
+              </div>
+              <div>
+                <p className="font-semibold">3. Acompanhe sua evolução</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Faça check-ins ao longo do tempo e compare suas próprias observações.
+                </p>
+              </div>
+              <p className="border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
+                O primeiro escaneamento é gratuito. Recursos avançados, como histórico completo e
+                análises adicionais, poderão fazer parte de planos pagos. Você verá o preço antes de
+                qualquer cobrança.
+              </p>
+            </SoftCard>
             <SoftCard>
               <h2 className="flex items-center gap-2 text-base font-semibold">
                 <ShieldCheck className="size-5 text-brand" aria-hidden />

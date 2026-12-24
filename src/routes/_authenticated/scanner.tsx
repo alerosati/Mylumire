@@ -129,7 +129,12 @@ function Scanner() {
           Confira o rótulo antes de comprar
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          Registre os ingredientes e revise sua rotina de skincare com mais contexto.
+          Fotografe o verso da embalagem. Nós traduzimos a lista de ingredientes para uma decisão
+          mais clara sobre sua rotina.
+        </p>
+        <p className="mt-3 rounded-2xl bg-secondary p-3 text-xs leading-relaxed text-muted-foreground">
+          Você pode fazer o primeiro escaneamento gratuitamente. Qualquer recurso pago será
+          apresentado antes da cobrança, sem surpresa.
         </p>
       </header>
       <div className="grid grid-cols-2 rounded-full bg-secondary p-1" aria-label="Tipo de análise">
