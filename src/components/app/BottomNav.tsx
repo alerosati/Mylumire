@@ -1,11 +1,17 @@
 import { Link } from "@tanstack/react-router";
-import { ShieldCheck, BookOpen, NotebookPen, ScanFace, UserRound } from "lucide-react";
+import {
+  ShieldCheck,
+  ScanLine,
+  LayoutGrid,
+  ChartNoAxesColumnIncreasing,
+  UserRound,
+} from "lucide-react";
 import { useApp } from "@/hooks/use-app";
 
 const ITEMS = [
-  { to: "/espelho", key: "nav.espelho", icon: ScanFace },
-  { to: "/dashboard", key: "nav.diario", icon: NotebookPen },
-  { to: "/guia", key: "nav.guia", icon: BookOpen },
+  { to: "/scanner", key: "nav.scanner", icon: ScanLine },
+  { to: "/bancada", key: "nav.bancada", icon: LayoutGrid },
+  { to: "/evolucao", key: "nav.evolution", icon: ChartNoAxesColumnIncreasing },
   { to: "/perfil", key: "nav.perfil", icon: UserRound },
 ] as const;
 

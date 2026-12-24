@@ -1,6 +1,9 @@
 import type { MessageKey } from "./pt-BR";
 
 export const en: Partial<Record<MessageKey, string>> = {
+  "nav.scanner": "Scanner",
+  "nav.bancada": "My routine",
+  "nav.evolution": "Progress",
   "quick.cabelo_raiz": "Switch your part to shift the volume.",
   "quick.testa_zona_t": "For less shine, blot the center of your forehead.",
   "quick.olhos": "Blend a thin line at the outer corner of the eye.",

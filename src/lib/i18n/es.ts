@@ -1,6 +1,9 @@
 import type { MessageKey } from "./pt-BR";
 
 const base: Partial<Record<MessageKey, string>> = {
+  "nav.scanner": "Escáner",
+  "nav.bancada": "Mi rutina",
+  "nav.evolution": "Evolución",
   "quick.cabelo_raiz": "Cambia la raya de lado para repartir el volumen.",
   "quick.testa_zona_t": "Para reducir el brillo, presiona un pañuelo en el centro de la frente.",
   "quick.olhos": "Difumina una línea fina en el extremo externo del ojo.",

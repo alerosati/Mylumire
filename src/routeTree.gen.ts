@@ -15,13 +15,16 @@ import { Route as LegalRouteImport } from './routes/legal'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedBancadaRouteImport } from './routes/_authenticated/bancada'
 import { Route as AuthenticatedCheckInRouteImport } from './routes/_authenticated/check-in'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedEspelhoRouteImport } from './routes/_authenticated/espelho'
+import { Route as AuthenticatedEvolucaoRouteImport } from './routes/_authenticated/evolucao'
 import { Route as AuthenticatedGuiaRouteImport } from './routes/_authenticated/guia'
 import { Route as AuthenticatedMarcasRouteImport } from './routes/_authenticated/marcas'
 import { Route as AuthenticatedParceiroRouteImport } from './routes/_authenticated/parceiro'
 import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated/perfil'
+import { Route as AuthenticatedScannerRouteImport } from './routes/_authenticated/scanner'
 import { Route as AuthIndexRouteImport } from './routes/auth.index'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 
@@ -54,6 +57,11 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedBancadaRoute = AuthenticatedBancadaRouteImport.update({
+  id: '/bancada',
+  path: '/bancada',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedCheckInRoute = AuthenticatedCheckInRouteImport.update({
   id: '/check-in',
   path: '/check-in',
@@ -67,6 +75,11 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
 const AuthenticatedEspelhoRoute = AuthenticatedEspelhoRouteImport.update({
   id: '/espelho',
   path: '/espelho',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedEvolucaoRoute = AuthenticatedEvolucaoRouteImport.update({
+  id: '/evolucao',
+  path: '/evolucao',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedGuiaRoute = AuthenticatedGuiaRouteImport.update({
@@ -89,6 +102,11 @@ const AuthenticatedPerfilRoute = AuthenticatedPerfilRouteImport.update({
   path: '/perfil',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedScannerRoute = AuthenticatedScannerRouteImport.update({
+  id: '/scanner',
+  path: '/scanner',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthIndexRoute = AuthIndexRouteImport.update({
   id: '/auth/',
   path: '/auth/',
@@ -106,13 +124,16 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof OnboardingRoute
   '/reset-password': typeof ResetPasswordRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/bancada': typeof AuthenticatedBancadaRoute
   '/check-in': typeof AuthenticatedCheckInRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/espelho': typeof AuthenticatedEspelhoRoute
+  '/evolucao': typeof AuthenticatedEvolucaoRoute
   '/guia': typeof AuthenticatedGuiaRoute
   '/marcas': typeof AuthenticatedMarcasRoute
   '/parceiro': typeof AuthenticatedParceiroRoute
   '/perfil': typeof AuthenticatedPerfilRoute
+  '/scanner': typeof AuthenticatedScannerRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/': typeof AuthIndexRoute
 }
@@ -122,13 +143,16 @@ export interface FileRoutesByTo {
   '/onboarding': typeof OnboardingRoute
   '/reset-password': typeof ResetPasswordRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/bancada': typeof AuthenticatedBancadaRoute
   '/check-in': typeof AuthenticatedCheckInRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/espelho': typeof AuthenticatedEspelhoRoute
+  '/evolucao': typeof AuthenticatedEvolucaoRoute
   '/guia': typeof AuthenticatedGuiaRoute
   '/marcas': typeof AuthenticatedMarcasRoute
   '/parceiro': typeof AuthenticatedParceiroRoute
   '/perfil': typeof AuthenticatedPerfilRoute
+  '/scanner': typeof AuthenticatedScannerRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/auth': typeof AuthIndexRoute
 }
@@ -140,13 +164,16 @@ export interface FileRoutesById {
   '/onboarding': typeof OnboardingRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/_authenticated/bancada': typeof AuthenticatedBancadaRoute
   '/_authenticated/check-in': typeof AuthenticatedCheckInRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/espelho': typeof AuthenticatedEspelhoRoute
+  '/_authenticated/evolucao': typeof AuthenticatedEvolucaoRoute
   '/_authenticated/guia': typeof AuthenticatedGuiaRoute
   '/_authenticated/marcas': typeof AuthenticatedMarcasRoute
   '/_authenticated/parceiro': typeof AuthenticatedParceiroRoute
   '/_authenticated/perfil': typeof AuthenticatedPerfilRoute
+  '/_authenticated/scanner': typeof AuthenticatedScannerRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/': typeof AuthIndexRoute
 }
@@ -158,13 +185,16 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/reset-password'
     | '/admin'
+    | '/bancada'
     | '/check-in'
     | '/dashboard'
     | '/espelho'
+    | '/evolucao'
     | '/guia'
     | '/marcas'
     | '/parceiro'
     | '/perfil'
+    | '/scanner'
     | '/auth/callback'
     | '/auth/'
   fileRoutesByTo: FileRoutesByTo
@@ -174,13 +204,16 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/reset-password'
     | '/admin'
+    | '/bancada'
     | '/check-in'
     | '/dashboard'
     | '/espelho'
+    | '/evolucao'
     | '/guia'
     | '/marcas'
     | '/parceiro'
     | '/perfil'
+    | '/scanner'
     | '/auth/callback'
     | '/auth'
   id:
@@ -191,13 +224,16 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/reset-password'
     | '/_authenticated/admin'
+    | '/_authenticated/bancada'
     | '/_authenticated/check-in'
     | '/_authenticated/dashboard'
     | '/_authenticated/espelho'
+    | '/_authenticated/evolucao'
     | '/_authenticated/guia'
     | '/_authenticated/marcas'
     | '/_authenticated/parceiro'
     | '/_authenticated/perfil'
+    | '/_authenticated/scanner'
     | '/auth/callback'
     | '/auth/'
   fileRoutesById: FileRoutesById
@@ -256,6 +292,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/bancada': {
+      id: '/_authenticated/bancada'
+      path: '/bancada'
+      fullPath: '/bancada'
+      preLoaderRoute: typeof AuthenticatedBancadaRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/check-in': {
       id: '/_authenticated/check-in'
       path: '/check-in'
@@ -275,6 +318,13 @@ declare module '@tanstack/react-router' {
       path: '/espelho'
       fullPath: '/espelho'
       preLoaderRoute: typeof AuthenticatedEspelhoRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/evolucao': {
+      id: '/_authenticated/evolucao'
+      path: '/evolucao'
+      fullPath: '/evolucao'
+      preLoaderRoute: typeof AuthenticatedEvolucaoRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/guia': {
@@ -305,6 +355,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPerfilRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/scanner': {
+      id: '/_authenticated/scanner'
+      path: '/scanner'
+      fullPath: '/scanner'
+      preLoaderRoute: typeof AuthenticatedScannerRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/auth/': {
       id: '/auth/'
       path: '/auth'
@@ -324,24 +381,30 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedBancadaRoute: typeof AuthenticatedBancadaRoute
   AuthenticatedCheckInRoute: typeof AuthenticatedCheckInRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedEspelhoRoute: typeof AuthenticatedEspelhoRoute
+  AuthenticatedEvolucaoRoute: typeof AuthenticatedEvolucaoRoute
   AuthenticatedGuiaRoute: typeof AuthenticatedGuiaRoute
   AuthenticatedMarcasRoute: typeof AuthenticatedMarcasRoute
   AuthenticatedParceiroRoute: typeof AuthenticatedParceiroRoute
   AuthenticatedPerfilRoute: typeof AuthenticatedPerfilRoute
+  AuthenticatedScannerRoute: typeof AuthenticatedScannerRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedBancadaRoute: AuthenticatedBancadaRoute,
   AuthenticatedCheckInRoute: AuthenticatedCheckInRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedEspelhoRoute: AuthenticatedEspelhoRoute,
+  AuthenticatedEvolucaoRoute: AuthenticatedEvolucaoRoute,
   AuthenticatedGuiaRoute: AuthenticatedGuiaRoute,
   AuthenticatedMarcasRoute: AuthenticatedMarcasRoute,
   AuthenticatedParceiroRoute: AuthenticatedParceiroRoute,
   AuthenticatedPerfilRoute: AuthenticatedPerfilRoute,
+  AuthenticatedScannerRoute: AuthenticatedScannerRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(

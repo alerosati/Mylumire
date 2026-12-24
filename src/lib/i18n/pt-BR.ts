@@ -1,4 +1,7 @@
 export const ptBR = {
+  "nav.scanner": "Scanner",
+  "nav.bancada": "Bancada",
+  "nav.evolution": "Evolução",
   "quick.cabelo_raiz": "Mude a risca de lado para redistribuir o volume.",
   "quick.testa_zona_t": "Para reduzir o brilho, pressione um lenço no centro da testa.",
   "quick.olhos": "Esfume um traço fino no canto externo do olho.",
