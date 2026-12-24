@@ -106,7 +106,7 @@ function Scanner() {
       const extracted = result.data.text.trim();
       if (!extracted) throw new Error("Não foi possível reconhecer o texto.");
       setInci(extracted);
-      setNotice("Leitura concluída. Revise e corrija a lista INCI antes de registrar.");
+      setNotice("Leitura concluída. Revise a lista de ingredientes antes de registrar.");
       if (!name.trim()) setName(image.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " "));
     } catch (error) {
       setNotice(
@@ -154,11 +154,15 @@ function Scanner() {
           <span className="grid size-16 place-items-center rounded-3xl bg-card text-primary shadow-lg">
             <ScanLine size={30} />
           </span>
-          <strong>Fotografe a lista INCI</strong>
+          <strong>Fotografe a lista de ingredientes</strong>
           <span className="text-xs text-muted-foreground">
             {reading
               ? `Lendo rótulo… ${progress}%`
               : photoName || "Toque para fotografar ou escolher o rótulo"}
+          </span>
+          <span className="max-w-[18rem] text-[11px] leading-relaxed text-muted-foreground">
+            É a relação de substâncias escrita no verso da embalagem. “INCI” é apenas o nome técnico
+            dessa lista.
           </span>
           <span className="mt-1 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground">
             <Camera size={16} /> {reading ? "Processando no aparelho" : "Fotografar rótulo"}
@@ -184,7 +188,8 @@ function Scanner() {
           <p className="font-semibold">Ou digite os ingredientes</p>
           <p className="mt-1 text-xs text-muted-foreground">
             A foto é processada neste aparelho e descartada após a leitura. Confira a transcrição
-            antes de registrar: nomes INCI e texto pequeno podem ser reconhecidos incorretamente.
+            antes de registrar: nomes técnicos e texto pequeno podem ser reconhecidos
+            incorretamente.
           </p>
         </div>
         <div className="space-y-2">
@@ -214,7 +219,10 @@ function Scanner() {
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="inci">Ingredientes INCI</Label>
+          <div className="flex items-center justify-between gap-3">
+            <Label htmlFor="inci">Lista de ingredientes</Label>
+            <span className="text-[11px] text-muted-foreground">Também chamada de INCI</span>
+          </div>
           <Textarea
             id="inci"
             rows={4}
