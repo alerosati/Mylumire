@@ -1,23 +1,10 @@
-import { LiveTools } from "@/components/app/TryOn";
 import { PersonalMirror } from "@/components/app/PersonalMirror";
 import { prepareShot, stableFrame, type Shot } from "@/lib/mirror/capture";
 import { toast } from "sonner";
 import { BackButton } from "@/components/app/BackButton";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  Camera,
-  CameraOff,
-  Check,
-  ScanFace,
-  Scan,
-  Sun,
-  Focus,
-  ImageIcon,
-  RotateCcw,
-  ShieldCheck,
-  WifiOff,
-} from "lucide-react";
+import { Camera, CameraOff, ImageIcon, RotateCcw, ShieldCheck, WifiOff } from "lucide-react";
 import { Screen, SoftCard } from "@/components/app/Screen";
 import { Button } from "@/components/ui/button";
 import { useApp } from "@/hooks/use-app";
@@ -75,7 +62,6 @@ function EspelhoPage() {
 
 function MirrorCamera() {
   const { t } = useApp();
-  const [tool, setTool] = useState<number | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const shotRef = useRef<string | null>(null);
@@ -302,12 +288,6 @@ function MirrorCamera() {
             : t("mirror.loadingModel")
           : "";
 
-  const checks: { key: MessageKey; ok: boolean }[] = [
-    { key: "mirror.checkFace", ok: quality?.checks.face ?? false },
-    { key: "mirror.checkFraming", ok: quality?.checks.framing ?? false },
-    { key: "mirror.checkLight", ok: quality?.checks.light ?? false },
-    { key: "mirror.checkSharpness", ok: quality?.checks.sharpness ?? false },
-  ];
   const errorCopy: Record<CameraError, { title: MessageKey; text: MessageKey }> = {
     denied: { title: "mirror.deniedTitle", text: "mirror.deniedText" },
     unavailable: { title: "mirror.unavailableTitle", text: "mirror.unavailableText" },
@@ -328,15 +308,21 @@ function MirrorCamera() {
           <Link to="/dashboard">{t("common.exit")}</Link>
         </Button>
       </header>
+      <SoftCard className="mt-4 space-y-2 bg-secondary/60">
+        <h2 className="font-semibold">Check-in facial</h2>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          Use uma foto para acompanhar mudanças na sua pele ao longo do tempo. Você pode tirar uma
+          nova foto agora ou escolher uma imagem da galeria. O Mylumire usa a imagem apenas durante
+          a análise e não salva o arquivo.
+        </p>
+      </SoftCard>
       {shot && shotUrl ? (
-        <PersonalMirror initialTool={tool} shot={shot} url={shotUrl} retake={retake} />
+        <PersonalMirror shot={shot} url={shotUrl} retake={retake} />
       ) : (
         <div
           className={cn(
-            "relative mx-auto mt-2 w-full rounded-[2rem] mirror-frame",
-            cameraOn
-              ? "aspect-[3/4] max-w-[min(100%,42dvh)] overflow-hidden vanity-frame"
-              : "overflow-hidden",
+            "relative mx-auto mt-2 w-full overflow-hidden rounded-3xl border border-border bg-card shadow-soft",
+            cameraOn ? "aspect-[4/3] max-w-xl" : "min-h-64",
           )}
         >
           <video
@@ -351,21 +337,6 @@ function MirrorCamera() {
           />
           {cameraOn ? (
             <>
-              <svg
-                viewBox="0 0 300 400"
-                className="mirror-guide pointer-events-none absolute inset-0 size-full"
-                aria-hidden
-              >
-                <ellipse
-                  cx="150"
-                  cy="188"
-                  rx="92"
-                  ry="126"
-                  className={cn("fill-none", stable ? "stroke-on-photo" : "stroke-on-photo/60")}
-                  strokeWidth={stable ? 3 : 2}
-                  strokeDasharray={stable ? undefined : "8 8"}
-                />
-              </svg>
               <p
                 role="status"
                 aria-live="polite"
@@ -416,32 +387,6 @@ function MirrorCamera() {
           >
             <Camera aria-hidden />
           </Button>
-          <ul className="vanity-checks">
-            {checks.map((c, i) => {
-              const Icon = [ScanFace, Scan, Sun, Focus][i]!;
-              return (
-                <li key={c.key} data-ok={c.ok} title={t(c.key)}>
-                  <Icon size={16} aria-hidden />
-                  {c.ok && <Check size={11} aria-hidden />}
-                  <span aria-hidden>
-                    {
-                      [
-                        t("studio.face"),
-                        t("studio.frame"),
-                        t("mirror.checkLight"),
-                        t("mirror.checkSharpness"),
-                      ][i]
-                    }
-                  </span>
-                  <span className="sr-only">
-                    {t(c.key)} {c.ok ? "✓" : "…"}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-
-          <LiveTools active={tool} choose={setTool} />
         </>
       ) : null}
 
