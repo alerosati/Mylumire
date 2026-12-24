@@ -8,6 +8,8 @@ export type VanityItem = {
   category: "cleansing" | "treatment" | "moisturizer" | "sunscreen";
   ingredients: string;
   addedAt: string;
+  openedAt?: string | null;
+  expirationMonths?: number | null;
 };
 
 export type LabelScan = {
@@ -56,6 +58,8 @@ export async function syncVanity(owner: string, items: VanityItem[]) {
       category: item.category,
       raw_inci_text: item.ingredients,
       created_at: item.addedAt,
+      opened_at: item.openedAt || null,
+      expiration_months: item.expirationMonths || null,
     })),
     { onConflict: "id" },
   );
@@ -87,6 +91,8 @@ export async function fetchSyncedVanity(owner: string) {
     category: row.category as VanityItem["category"],
     ingredients: row.raw_inci_text as string,
     addedAt: row.created_at as string,
+    openedAt: row.opened_at as string | null,
+    expirationMonths: row.expiration_months as number | null,
   }));
 }
 

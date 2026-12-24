@@ -5,6 +5,7 @@ import { Screen, SoftCard } from "@/components/app/Screen";
 import { useApp } from "@/hooks/use-app";
 import {
   fetchSyncedVanity,
+  identifyKnownActives,
   loadVanity,
   removeSyncedVanity,
   saveVanity,
@@ -43,6 +44,8 @@ function Bancada() {
   const [phase, setPhase] = useState<VanityItem["phase"]>("both");
   const [category, setCategory] = useState<VanityItem["category"]>("treatment");
   const [syncMessage, setSyncMessage] = useState("");
+  const [openedAt, setOpenedAt] = useState("");
+  const [expirationMonths, setExpirationMonths] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -71,6 +74,8 @@ function Bancada() {
         category,
         ingredients: "",
         addedAt: new Date().toISOString(),
+        openedAt: openedAt || null,
+        expirationMonths: expirationMonths ? Number(expirationMonths) : null,
       },
       ...items,
     ];
@@ -85,6 +90,8 @@ function Bancada() {
     });
     setName("");
     setBrand("");
+    setOpenedAt("");
+    setExpirationMonths("");
   };
   const remove = (id: string) => {
     const next = items.filter((item) => item.id !== id);
@@ -96,6 +103,19 @@ function Bancada() {
     { label: "Manhã", icon: Sun, items: items.filter((item) => item.phase !== "night") },
     { label: "Noite", icon: Moon, items: items.filter((item) => item.phase !== "morning") },
   ];
+  const activeCounts = items
+    .flatMap((item) => identifyKnownActives(item.ingredients))
+    .reduce<Record<string, number>>((counts, active) => {
+      counts[active] = (counts[active] ?? 0) + 1;
+      return counts;
+    }, {});
+  const repeatedActives = Object.entries(activeCounts).filter(([, count]) => count > 1);
+  const expiryLabel = (item: VanityItem) => {
+    if (!item.openedAt || !item.expirationMonths) return null;
+    const expiry = new Date(`${item.openedAt}T12:00:00`);
+    expiry.setMonth(expiry.getMonth() + item.expirationMonths);
+    return `${expiry.getTime() < Date.now() ? "Prazo informado expirou" : "Prazo após aberto"} · ${expiry.toLocaleDateString("pt-BR")}`;
+  };
 
   return (
     <Screen className="space-y-5">
@@ -159,6 +179,29 @@ function Bancada() {
             </Select>
           </div>
         </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-2">
+            <Label htmlFor="opened-at">Aberto em</Label>
+            <Input
+              id="opened-at"
+              type="date"
+              value={openedAt}
+              onChange={(event) => setOpenedAt(event.target.value)}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="expiration-months">Validade após abrir</Label>
+            <Input
+              id="expiration-months"
+              type="number"
+              min={1}
+              max={60}
+              value={expirationMonths}
+              onChange={(event) => setExpirationMonths(event.target.value)}
+              placeholder="Meses"
+            />
+          </div>
+        </div>
         <Button size="touch" className="w-full" disabled={!name.trim()} onClick={add}>
           <CirclePlus /> Adicionar à bancada
         </Button>
@@ -167,6 +210,25 @@ function Bancada() {
         <p role="status" className="text-center text-xs text-muted-foreground">
           {syncMessage}
         </p>
+      )}
+      <SoftCard className="bg-secondary/70 text-sm">
+        <strong>Ordem sugerida</strong>
+        <p className="mt-1 text-muted-foreground">
+          Limpeza, tratamentos do mais leve ao mais espesso, hidratação e, pela manhã, proteção
+          solar.
+        </p>
+      </SoftCard>
+      {repeatedActives.length > 0 && (
+        <SoftCard className="border border-amber-300/70 bg-amber-50 text-sm text-amber-950">
+          <strong>Ativos repetidos para revisar</strong>
+          <p className="mt-1">
+            {repeatedActives.map(([active, count]) => `${active} em ${count} produtos`).join(" · ")}
+          </p>
+          <p className="mt-2 text-xs">
+            Confira concentrações e instruções nas embalagens. Repetição não significa, por si só,
+            que a combinação seja inadequada.
+          </p>
+        </SoftCard>
       )}
       {groups.map((group) => {
         const Icon = group.icon;
@@ -187,6 +249,9 @@ function Bancada() {
                     <p className="text-xs text-muted-foreground">
                       {item.brand || "Marca não informada"} · {categoryName[item.category]}
                     </p>
+                    {expiryLabel(item) && (
+                      <p className="mt-1 text-xs font-medium text-amber-800">{expiryLabel(item)}</p>
+                    )}
                   </div>
                   <button
                     className="grid size-10 place-items-center rounded-full text-muted-foreground hover:bg-secondary"

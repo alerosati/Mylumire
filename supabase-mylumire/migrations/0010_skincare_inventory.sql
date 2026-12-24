@@ -8,6 +8,8 @@ create table public.user_vanity_items (
   routine_phase text not null default 'both' check (routine_phase in ('morning', 'night', 'both')),
   category text not null default 'treatment' check (category in ('cleansing', 'treatment', 'moisturizer', 'sunscreen')),
   raw_inci_text text not null default '' check (char_length(raw_inci_text) <= 12000),
+  opened_at date,
+  expiration_months smallint check (expiration_months between 1 and 60),
   created_at timestamptz not null default now()
 );
 create index user_vanity_items_user_created on public.user_vanity_items (user_id, created_at desc);
