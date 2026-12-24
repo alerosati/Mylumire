@@ -341,17 +341,6 @@ function MirrorCamera() {
                 )}
                 aria-hidden
               />
-              <p
-                role="status"
-                aria-live="polite"
-                className="absolute inset-x-[13%] bottom-[10%] rounded-3xl bg-scrim px-2 py-1.5 text-center text-xs font-medium text-on-photo backdrop-blur-sm"
-              >
-                {processing
-                  ? t("mirror.checking")
-                  : quality?.ok && !stable
-                    ? t("mirror.steady")
-                    : status}
-              </p>
             </>
           ) : null}
 
@@ -388,6 +377,17 @@ function MirrorCamera() {
           >
             <Camera aria-hidden />
           </Button>
+          <p
+            role="status"
+            aria-live="polite"
+            className="mt-2 text-center text-xs text-muted-foreground"
+          >
+            {processing
+              ? t("mirror.checking")
+              : quality?.ok && !stable
+                ? t("mirror.steady")
+                : status}
+          </p>
         </>
       ) : null}
 

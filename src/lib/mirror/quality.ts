@@ -23,15 +23,15 @@ export type QualityIssue =
   | "blurry";
 
 export const QUALITY_LIMITS = {
-  minFaceHeight: 0.36,
-  maxFaceHeight: 0.82,
+  minFaceHeight: 0.3,
+  maxFaceHeight: 0.9,
   centerX: 0.5,
   centerY: 0.47,
   maxOffsetX: 0.13,
   maxOffsetY: 0.15,
   minLuminance: 70,
   maxLuminance: 225,
-  minSharpness: 12,
+  minSharpness: 8,
 } as const;
 
 export type QualityChecks = { face: boolean; framing: boolean; light: boolean; sharpness: boolean };

@@ -25,7 +25,8 @@ export function stableFrame() {
       start = now;
     }
     last = now;
-    return now - start >= 600;
+    // A short stabilization keeps the camera responsive on mobile devices.
+    return now - start >= 300;
   };
 }
 export function pinsFor(points: Point[]): Pins {
