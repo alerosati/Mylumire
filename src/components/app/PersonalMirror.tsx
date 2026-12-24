@@ -218,8 +218,15 @@ export function PersonalMirror({
           {details.popup}
           {!plan || !point ? (
             <div className="mt-5 space-y-4">
+              <SoftCard className="bg-secondary/60 text-sm leading-relaxed text-muted-foreground">
+                A foto está sendo usada apenas nesta tela para criar a orientação. Ao salvar, o
+                Mylumire guarda a data e os pontos observados; a imagem é descartada, a menos que
+                você escolha manter uma cópia no aparelho.
+              </SoftCard>
               <fieldset>
-                <legend className="font-display text-lg font-semibold">{t("mirror.intent")}</legend>
+                <legend className="font-display text-lg font-semibold">
+                  O que você quer acompanhar?
+                </legend>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {goals.map((g) => (
                     <Button
@@ -244,7 +251,7 @@ export function PersonalMirror({
                 {t("mirror.barba")}
               </label>
               <Button size="touch" className="raised-action w-full" disabled={busy} onClick={guide}>
-                {t("mirror.guide")}
+                Criar orientação para esta foto
               </Button>
               <p className="text-center text-xs leading-relaxed text-muted-foreground">
                 {t("mirror.private")}

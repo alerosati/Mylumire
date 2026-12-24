@@ -17,7 +17,10 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/espelho")({
   head: () =>
-    pageHead("Espelho", "Enquadre o rosto, confira a luz e faça o seu check-in de autocuidado."),
+    pageHead(
+      "Check-in facial",
+      "Registre uma foto para acompanhar sua evolução ao longo do tempo.",
+    ),
   component: EspelhoPage,
 });
 
@@ -34,7 +37,7 @@ function EspelhoPage() {
       <Screen>
         <div className="flex items-center gap-3">
           <BackButton fallback="/perfil" />
-          <h1 className="text-2xl font-semibold">{t("mirror.title")}</h1>
+          <h1 className="text-2xl font-semibold">Check-in facial</h1>
         </div>
         <SoftCard className="mt-6">
           <ShieldCheck className="size-8 text-brand" aria-hidden />
@@ -300,7 +303,7 @@ function MirrorCamera() {
         <div className="flex items-center gap-3">
           <BackButton fallback="/perfil" onBack={phase === "preview" ? retake : undefined} />
           <h1 className="text-2xl font-semibold">
-            {phase === "preview" ? t("mirror.previewTitle") : t("mirror.title")}
+            {phase === "preview" ? "Revise sua foto" : "Check-in facial"}
           </h1>
         </div>
         <Button asChild variant="ghost" size="touch" className="-mr-3 px-4">
