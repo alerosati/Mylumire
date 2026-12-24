@@ -50,9 +50,6 @@ function EspelhoPage() {
             <Camera aria-hidden />
             {t("mirror.consentCta")}
           </Button>
-          <Button asChild variant="ghost" size="touch" className="mt-2 w-full">
-            <Link to="/check-in">{t("mirror.example")}</Link>
-          </Button>
         </SoftCard>
       </Screen>
     );
@@ -337,6 +334,13 @@ function MirrorCamera() {
           />
           {cameraOn ? (
             <>
+              <div
+                className={cn(
+                  "pointer-events-none absolute left-1/2 top-1/2 aspect-[3/4] w-[48%] -translate-x-1/2 -translate-y-1/2 rounded-[50%] border-2 border-dashed",
+                  stable ? "border-white" : "border-white/65",
+                )}
+                aria-hidden
+              />
               <p
                 role="status"
                 aria-live="polite"
@@ -367,9 +371,6 @@ function MirrorCamera() {
                 <RotateCcw aria-hidden />
                 {t("common.retry")}
               </Button>
-              <Button asChild variant="outline" size="touch" className="w-full">
-                <Link to="/check-in">{t("mirror.example")}</Link>
-              </Button>
             </div>
           ) : null}
         </div>
@@ -392,11 +393,6 @@ function MirrorCamera() {
 
       {!shot && (
         <div className="mt-2 flex items-center justify-evenly gap-2 text-center text-xs text-primary font-semibold">
-          {cameraOn && (
-            <Link className="py-3" to="/check-in">
-              {t("mirror.example")}
-            </Link>
-          )}
           <label className="relative flex min-h-11 cursor-pointer items-center gap-1 justify-center focus-within:ring-2 focus-within:ring-primary">
             <ImageIcon size={16} />
             {processing ? t("mirror.checking") : t("mirror.gallery")}
