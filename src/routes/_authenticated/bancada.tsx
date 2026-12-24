@@ -1,9 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CalendarClock, CirclePlus, Droplets, Moon, Sun, Trash2 } from "lucide-react";
 import { Screen, SoftCard } from "@/components/app/Screen";
 import { useApp } from "@/hooks/use-app";
-import { loadVanity, saveVanity, type VanityItem } from "@/lib/skincare";
+import {
+  fetchSyncedVanity,
+  loadVanity,
+  removeSyncedVanity,
+  saveVanity,
+  syncVanity,
+  type VanityItem,
+} from "@/lib/skincare";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -35,6 +42,23 @@ function Bancada() {
   const [brand, setBrand] = useState("");
   const [phase, setPhase] = useState<VanityItem["phase"]>("both");
   const [category, setCategory] = useState<VanityItem["category"]>("treatment");
+  const [syncMessage, setSyncMessage] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    void fetchSyncedVanity(owner).then((remote) => {
+      if (!active || !remote) return;
+      const merged = [
+        ...remote,
+        ...loadVanity(owner).filter((local) => !remote.some((item) => item.id === local.id)),
+      ];
+      setItems(merged);
+      saveVanity(owner, merged);
+    });
+    return () => {
+      active = false;
+    };
+  }, [owner]);
 
   const add = () => {
     if (!name.trim()) return;
@@ -52,6 +76,13 @@ function Bancada() {
     ];
     setItems(next);
     saveVanity(owner, next);
+    void syncVanity(owner, [next[0]]).then((ok) => {
+      if (!ok && owner !== "local")
+        setSyncMessage(
+          "Produto guardado neste aparelho. Para sincronizar entre dispositivos, ative as tabelas do Mylumire no Supabase.",
+        );
+      else if (ok) setSyncMessage("Produto sincronizado com sua conta.");
+    });
     setName("");
     setBrand("");
   };
@@ -59,6 +90,7 @@ function Bancada() {
     const next = items.filter((item) => item.id !== id);
     setItems(next);
     saveVanity(owner, next);
+    void removeSyncedVanity(owner, id);
   };
   const groups = [
     { label: "Manhã", icon: Sun, items: items.filter((item) => item.phase !== "night") },
@@ -131,6 +163,11 @@ function Bancada() {
           <CirclePlus /> Adicionar à bancada
         </Button>
       </SoftCard>
+      {syncMessage && (
+        <p role="status" className="text-center text-xs text-muted-foreground">
+          {syncMessage}
+        </p>
+      )}
       {groups.map((group) => {
         const Icon = group.icon;
         return (

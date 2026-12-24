@@ -1,14 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Camera, Check, CircleAlert, ScanLine, ShieldCheck } from "lucide-react";
 import { Screen, SoftCard } from "@/components/app/Screen";
 import { useApp } from "@/hooks/use-app";
 import {
   findIngredientPairs,
+  findRoutineIngredientPairs,
+  identifyKnownActives,
   loadScans,
   loadVanity,
   saveScans,
   saveVanity,
+  syncLabelScan,
+  fetchSyncedScans,
+  syncVanity,
   type LabelScan,
 } from "@/lib/skincare";
 import { Button } from "@/components/ui/button";
@@ -31,8 +36,16 @@ function Scanner() {
   const [photoName, setPhotoName] = useState("");
   const [lastScan, setLastScan] = useState<LabelScan | null>(null);
   const [added, setAdded] = useState(false);
+  const [reading, setReading] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [notice, setNotice] = useState("");
   const file = useRef<HTMLInputElement>(null);
   const pairs = findIngredientPairs(inci);
+  const inventory = loadVanity(owner);
+  const routinePairs = inci.trim()
+    ? findRoutineIngredientPairs(inci, inventory.map((item) => item.ingredients).join(" "))
+    : [];
+  const actives = identifyKnownActives(inci);
   const submit = () => {
     if (!name.trim() || !inci.trim()) return;
     const item = {
@@ -41,15 +54,70 @@ function Scanner() {
       brand: brand.trim(),
       ingredients: inci.trim(),
       scannedAt: new Date().toISOString(),
+      detectedConflicts: [...pairs, ...routinePairs],
+      identifiedActives: actives,
     };
     const next = [item, ...saved].slice(0, 30);
     setSaved(next);
     setLastScan(item);
     setAdded(false);
     saveScans(owner, next);
+    void syncLabelScan(owner, item).then((ok) => {
+      if (!ok && owner !== "local")
+        setNotice(
+          "Salvo neste aparelho. A sincronização da conta depende de ativar as tabelas do Mylumire no Supabase.",
+        );
+    });
     setName("");
     setBrand("");
     setInci("");
+  };
+  useEffect(() => {
+    let active = true;
+    void fetchSyncedScans(owner).then((remote) => {
+      if (!active || !remote?.length) return;
+      const merged = [
+        ...remote,
+        ...loadScans(owner).filter((local) => !remote.some((r) => r.id === local.id)),
+      ].slice(0, 30);
+      setSaved(merged);
+      saveScans(owner, merged);
+    });
+    return () => {
+      active = false;
+    };
+  }, [owner]);
+
+  const readLabel = async (image: File) => {
+    setPhotoName(image.name);
+    setReading(true);
+    setProgress(0);
+    setNotice("A preparar a leitura neste aparelho…");
+    let worker: import("tesseract.js").Worker | undefined;
+    try {
+      const { createWorker } = await import("tesseract.js");
+      worker = await createWorker("eng", 1, {
+        logger: (message) => {
+          if (message.status === "recognizing text")
+            setProgress(Math.round(message.progress * 100));
+        },
+      });
+      const result = await worker.recognize(image);
+      const extracted = result.data.text.trim();
+      if (!extracted) throw new Error("Não foi possível reconhecer o texto.");
+      setInci(extracted);
+      setNotice("Leitura concluída. Revise e corrija a lista INCI antes de registrar.");
+      if (!name.trim()) setName(image.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " "));
+    } catch (error) {
+      setNotice(
+        error instanceof Error
+          ? `${error.message} Você pode digitar os ingredientes abaixo.`
+          : "A leitura falhou. Você pode digitar os ingredientes abaixo.",
+      );
+    } finally {
+      await worker?.terminate();
+      setReading(false);
+    }
   };
   return (
     <Screen className="space-y-5">
@@ -64,6 +132,17 @@ function Scanner() {
           Registre os ingredientes e revise sua rotina de skincare com mais contexto.
         </p>
       </header>
+      <div className="grid grid-cols-2 rounded-full bg-secondary p-1" aria-label="Tipo de análise">
+        <span className="rounded-full bg-card px-3 py-2.5 text-center text-sm font-semibold text-primary shadow-sm">
+          <ScanLine className="mr-1.5 inline" size={16} /> Rótulo
+        </span>
+        <Link
+          to="/espelho"
+          className="rounded-full px-3 py-2.5 text-center text-sm text-muted-foreground transition hover:bg-card/70"
+        >
+          <Camera className="mr-1.5 inline" size={16} /> Check-in facial
+        </Link>
+      </div>
       <button
         type="button"
         onClick={() => file.current?.click()}
@@ -77,10 +156,12 @@ function Scanner() {
           </span>
           <strong>Fotografe a lista INCI</strong>
           <span className="text-xs text-muted-foreground">
-            {photoName || "Toque para escolher a imagem do rótulo"}
+            {reading
+              ? `Lendo rótulo… ${progress}%`
+              : photoName || "Toque para fotografar ou escolher o rótulo"}
           </span>
           <span className="mt-1 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground">
-            <Camera size={16} /> Escolher foto
+            <Camera size={16} /> {reading ? "Processando no aparelho" : "Fotografar rótulo"}
           </span>
         </span>
         <input
@@ -90,15 +171,20 @@ function Scanner() {
           capture="environment"
           className="sr-only"
           aria-label="Fotografar rótulo"
-          onChange={(e) => setPhotoName(e.target.files?.[0]?.name ?? "")}
+          disabled={reading}
+          onChange={(e) => {
+            const image = e.target.files?.[0];
+            if (image) void readLabel(image);
+            e.currentTarget.value = "";
+          }}
         />
       </button>
       <SoftCard className="space-y-4">
         <div>
           <p className="font-semibold">Ou digite os ingredientes</p>
           <p className="mt-1 text-xs text-muted-foreground">
-            A leitura automática por OCR será conectada numa próxima etapa. Confira a transcrição
-            manualmente.
+            A foto é processada neste aparelho e descartada após a leitura. Confira a transcrição
+            antes de registrar: nomes INCI e texto pequeno podem ser reconhecidos incorretamente.
           </p>
         </div>
         <div className="space-y-2">
@@ -110,6 +196,14 @@ function Scanner() {
             placeholder="Ex.: sérum facial"
           />
         </div>
+        {notice && (
+          <p
+            role="status"
+            className="rounded-xl bg-secondary p-3 text-xs leading-relaxed text-foreground"
+          >
+            {notice}
+          </p>
+        )}
         <div className="space-y-2">
           <Label htmlFor="brand">Marca, se souber</Label>
           <Input
@@ -129,12 +223,25 @@ function Scanner() {
             placeholder="Cole ou digite os ingredientes separados por vírgula"
           />
         </div>
-        {pairs.length > 0 && (
+        {actives.length > 0 && (
+          <div className="rounded-2xl bg-secondary p-3 text-sm">
+            <strong className="text-foreground">Ativos reconhecidos</strong>
+            <p className="mt-1 text-muted-foreground">{actives.join(" · ")}</p>
+          </div>
+        )}
+        {routinePairs.length > 0 && (
           <div className="rounded-2xl border border-amber-300/70 bg-amber-50 p-3 text-sm text-amber-950">
             <CircleAlert size={17} className="mr-2 inline" />
-            Possível combinação que merece revisão: {pairs.map((p) => p.join(" + ")).join("; ")}.
-            Consulte a embalagem e um profissional qualificado.
+            Atenção à combinação na rotina: {routinePairs.map((p) => p.join(" + ")).join("; ")}. Ela
+            pode aumentar a irritação quando usada no mesmo período. Revise as instruções dos
+            produtos; isto não confirma incompatibilidade ou reação individual.
           </div>
+        )}
+        {inci.trim() && pairs.length === 0 && routinePairs.length === 0 && actives.length === 0 && (
+          <p className="rounded-xl bg-secondary p-3 text-xs text-muted-foreground">
+            Ainda não reconhecemos ativos conhecidos nesta lista. Isso não significa que o produto
+            seja compatível: confira a transcrição e as instruções da embalagem.
+          </p>
         )}
         <Button
           size="touch"
@@ -169,6 +276,8 @@ function Scanner() {
               },
               ...items,
             ]);
+            const newItem = loadVanity(owner)[0];
+            if (newItem) void syncVanity(owner, [newItem]);
             setAdded(true);
           }}
         >
