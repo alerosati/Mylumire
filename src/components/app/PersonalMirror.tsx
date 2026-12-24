@@ -212,71 +212,12 @@ export function PersonalMirror({
           {!plan || !point ? (
             <div className="mt-5 space-y-4">
               <SoftCard className="bg-secondary/60 text-sm leading-relaxed text-muted-foreground">
-                A foto está sendo usada apenas nesta tela para criar a orientação. Ao salvar, o
-                Mylumire guarda a data e os pontos observados; a imagem é descartada, a menos que
-                você escolha manter uma cópia no aparelho.
+                Preparando uma orientação simples para esta foto… A imagem é usada somente nesta
+                tela; ao salvar, guardamos a data e os pontos observados.
               </SoftCard>
-              <fieldset>
-                <legend className="font-display text-lg font-semibold">
-                  O que você quer acompanhar?
-                </legend>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {goals.map((g) => (
-                    <Button
-                      key={g}
-                      className="care-choice min-h-11 rounded-full"
-                      aria-pressed={g === goal}
-                      variant={g === goal ? "default" : "outline"}
-                      onClick={() => setGoal(g)}
-                    >
-                      {t(`mirror.${g}`)}
-                    </Button>
-                  ))}
-                </div>
-              </fieldset>
-              <label className="flex min-h-11 items-center gap-3 text-sm">
-                <input
-                  type="checkbox"
-                  className="size-5 accent-primary"
-                  checked={beard}
-                  onChange={(e) => setBeard(e.target.checked)}
-                />
-                {t("mirror.barba")}
-              </label>
-              <Button size="touch" className="raised-action w-full" disabled={busy} onClick={guide}>
-                Criar orientação para esta foto
-              </Button>
-              <p className="text-center text-xs leading-relaxed text-muted-foreground">
-                {t("mirror.private")}
-              </p>
-              {integrations.analysis && (
-                <>
-                  <p className="text-sm">{t("mirror.aiNotice")}</p>
-                  <Button size="touch" disabled={busy} className="w-full" onClick={analyze}>
-                    {busy ? t("mirror.checking") : t("mirror.ai")}
-                  </Button>
-                </>
-              )}
             </div>
           ) : (
             <>
-              {details.voicePicker(point)}
-              <div className="my-3 flex items-center justify-between">
-                <h2 className="font-semibold">{t("mirror.regions")}</h2>
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {plan.points.map((p, i) => (
-                  <Button
-                    className="min-h-11 rounded-full px-3"
-                    key={p.id}
-                    aria-pressed={i === details.selected}
-                    variant={i === details.selected ? "default" : "secondary"}
-                    onClick={() => select(i)}
-                  >
-                    {t(`zone.${p.zone}`)}
-                  </Button>
-                ))}
-              </div>
               <SoftCard className="mt-4 space-y-3">
                 <p className="font-semibold">{point.title}</p>
                 <p aria-live="polite">{point.tip}</p>
