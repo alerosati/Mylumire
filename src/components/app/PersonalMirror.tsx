@@ -1,4 +1,3 @@
-import { useStudio } from "./TryOn";
 import { FaceLabels } from "./FaceLabels";
 import { useMirrorDetails } from "./MirrorDetails";
 import { styleGuide } from "@/lib/mirror/style";
@@ -42,19 +41,8 @@ export function PersonalMirror({
   const [done, setDone] = useState<string[]>([]);
   const [time, setTime] = useState("08:00");
   const details = useMirrorDetails(plan?.points ?? [], plan?.summary ?? "", false, setActive);
-  const selectedZone = plan?.points[active]?.zone;
-  const preferred =
-    details.selected !== null && selectedZone
-      ? new Map([
-          ["cabelo_raiz", 0],
-          ["sobrancelhas", 1],
-          ["cilios", 2],
-          ["olhos", 2],
-          ["labios", 3],
-          ["bochechas", 3],
-        ]).get(selectedZone)
-      : undefined;
-  const studio = useStudio(shot, initialTool ?? null, details.stop, preferred);
+  // O editor visual antigo não faz parte do fluxo de auditoria facial atual.
+  const studio = { enabled: false, overlay: null };
   const live = useRef(true);
   const { prefs } = data;
   const point = plan?.points[active];
@@ -88,6 +76,13 @@ export function PersonalMirror({
       ai: false,
     });
   };
+  useEffect(() => {
+    // Depois da captura, já criamos uma orientação inicial para não apresentar a jornada antiga
+    // de escolhas antes de mostrar um resultado útil.
+    if (!plan) guide();
+    // A foto define este ciclo; a pessoa pode refazer para iniciar outro.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shot]);
   const analyze = async () => {
     if (busy || !integrations.analysis) return;
     setBusy(true);
@@ -169,7 +164,6 @@ export function PersonalMirror({
   };
   return (
     <>
-      {studio.tabs}
       <figure
         className={
           "mirror-frame relative isolate mx-auto mt-2 aspect-[3/4] w-full max-w-[min(100%,43dvh)] [container-type:inline-size] overflow-hidden " +
@@ -202,7 +196,6 @@ export function PersonalMirror({
           </>
         )}{" "}
       </figure>
-      {studio.editor}
       {!studio.enabled && (
         <>
           {plan && (
