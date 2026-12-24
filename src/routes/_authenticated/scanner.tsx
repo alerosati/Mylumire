@@ -1,6 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Camera, Check, CircleAlert, ScanLine, ShieldCheck } from "lucide-react";
+import {
+  ArrowRight,
+  Camera,
+  Check,
+  CircleAlert,
+  ScanLine,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
 import { Screen, SoftCard } from "@/components/app/Screen";
 import { useApp } from "@/hooks/use-app";
 import {
@@ -122,11 +130,11 @@ function Scanner() {
   return (
     <Screen className="space-y-5">
       <header className="pt-4">
-        <p className="text-xs font-semibold uppercase tracking-[.15em] text-primary">
-          Mylumire · Auditoria cosmética
+        <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[.15em] text-primary">
+          <Sparkles size={15} /> Seu copiloto de skincare
         </p>
-        <h1 className="mt-2 font-display text-3xl font-semibold">
-          Confira o rótulo antes de comprar
+        <h1 className="mt-2 max-w-md font-display text-3xl font-semibold">
+          Escolha melhor para a sua pele
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
           Fotografe o verso da embalagem. Nós traduzimos a lista de ingredientes para uma decisão
@@ -137,13 +145,13 @@ function Scanner() {
           apresentado antes da cobrança, sem surpresa.
         </p>
       </header>
-      <div className="grid grid-cols-2 rounded-full bg-secondary p-1" aria-label="Tipo de análise">
-        <span className="rounded-full bg-card px-3 py-2.5 text-center text-sm font-semibold text-primary shadow-sm">
+      <div className="grid grid-cols-2 rounded-2xl bg-secondary p-1" aria-label="Tipo de análise">
+        <span className="rounded-xl bg-card px-3 py-2.5 text-center text-sm font-semibold text-primary shadow-sm">
           <ScanLine className="mr-1.5 inline" size={16} /> Rótulo
         </span>
         <Link
           to="/espelho"
-          className="rounded-full px-3 py-2.5 text-center text-sm text-muted-foreground transition hover:bg-card/70"
+          className="rounded-xl px-3 py-2.5 text-center text-sm text-muted-foreground transition hover:bg-card/70"
         >
           <Camera className="mr-1.5 inline" size={16} /> Check-in facial
         </Link>
