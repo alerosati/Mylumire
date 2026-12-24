@@ -76,13 +76,6 @@ export function PersonalMirror({
       ai: false,
     });
   };
-  useEffect(() => {
-    // Depois da captura, já criamos uma orientação inicial para não apresentar a jornada antiga
-    // de escolhas antes de mostrar um resultado útil.
-    if (!plan) guide();
-    // A foto define este ciclo; a pessoa pode refazer para iniciar outro.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shot]);
   const analyze = async () => {
     if (busy || !integrations.analysis) return;
     setBusy(true);
@@ -137,13 +130,13 @@ export function PersonalMirror({
       });
   }, [plan, done, setDraftGuide]);
   const save = async () => {
-    if (!session || !plan || busy) return;
+    if (!session || busy) return;
     setBusy(true);
     const entry = saveEntry({
-      source: plan.ai ? "analysis" : "guided",
-      summary: plan.summary,
-      hotspots: plan.points,
-      checklist: plan.points.slice(0, 3).map((p) => ({
+      source: plan?.ai ? "analysis" : "guided",
+      summary: plan?.summary || "Check-in facial registrado",
+      hotspots: plan?.points ?? [],
+      checklist: (plan?.points ?? []).slice(0, 3).map((p) => ({
         id: p.id,
         zone: p.zone,
         label: p.tip.slice(0, 120),
@@ -198,7 +191,7 @@ export function PersonalMirror({
       </figure>
       {!studio.enabled && (
         <>
-          {plan && (
+          {true && (
             <div className="relative z-30 -mt-2 flex gap-2 rounded-full bg-card/95 p-1.5 shadow-soft">
               <Button variant="outline" size="touch" disabled={busy} onClick={retake}>
                 {t("mirror.retake")}
@@ -208,80 +201,89 @@ export function PersonalMirror({
               </Button>
             </div>
           )}
-          {details.popup}
-          {!plan || !point ? (
-            <div className="mt-5 space-y-4">
-              <SoftCard className="bg-secondary/60 text-sm leading-relaxed text-muted-foreground">
-                Preparando uma orientação simples para esta foto… A imagem é usada somente nesta
-                tela; ao salvar, guardamos a data e os pontos observados.
-              </SoftCard>
-            </div>
-          ) : (
-            <>
-              <SoftCard className="mt-4 space-y-3">
-                <p className="font-semibold">{point.title}</p>
-                <p aria-live="polite">{point.tip}</p>
-                <Button variant="secondary" onClick={() => details.open(active)}>
-                  {t("checkin.steps")}
-                  <ChevronRight />
-                </Button>{" "}
-                <div className="flex flex-wrap items-center gap-2 border-t pt-3">
-                  <input
-                    className="min-h-11 rounded-xl bg-muted px-2"
-                    aria-label={t("diary.reminderTime")}
-                    type="time"
-                    value={time}
-                    onChange={(e) => setTime(e.target.value)}
-                  />
-                  <Button
-                    variant="outline"
-                    disabled={!time}
-                    onClick={() => {
-                      addReminder(point.tip, time);
-                      toast.success(t("mirror.reminded"));
-                    }}
-                  >
-                    <BellPlus />
-                    {t("mirror.remind")}
-                  </Button>
-                </div>
-              </SoftCard>
-              <SoftCard className="mt-4">
-                <h2 className="font-semibold">{t("checkin.checklist")}</h2>
-                {plan.points.slice(0, 3).map((p) => (
-                  <label key={p.id} className="flex min-h-12 items-center gap-3 py-2 text-sm">
+          <div className="hidden">
+            {details.popup}
+            {!plan || !point ? (
+              <div className="mt-5 space-y-4">
+                <SoftCard className="bg-secondary/60 text-sm leading-relaxed text-muted-foreground">
+                  Preparando uma orientação simples para esta foto… A imagem é usada somente nesta
+                  tela; ao salvar, guardamos a data e os pontos observados.
+                </SoftCard>
+              </div>
+            ) : (
+              <>
+                <SoftCard className="mt-4 space-y-3">
+                  <p className="font-semibold">{point.title}</p>
+                  <p aria-live="polite">{point.tip}</p>
+                  <Button variant="secondary" onClick={() => details.open(active)}>
+                    {t("checkin.steps")}
+                    <ChevronRight />
+                  </Button>{" "}
+                  <div className="flex flex-wrap items-center gap-2 border-t pt-3">
                     <input
-                      type="checkbox"
-                      className="size-5 shrink-0 accent-primary"
-                      checked={done.includes(p.id)}
-                      onChange={(e) =>
-                        setDone(
-                          e.target.checked ? [...done, p.id] : done.filter((id) => id !== p.id),
-                        )
-                      }
+                      className="min-h-11 rounded-xl bg-muted px-2"
+                      aria-label={t("diary.reminderTime")}
+                      type="time"
+                      value={time}
+                      onChange={(e) => setTime(e.target.value)}
                     />
-                    {p.tip}
-                  </label>
-                ))}
-              </SoftCard>
-              <label className="my-4 flex gap-3 text-sm">
-                <input
-                  className="size-5 shrink-0 accent-primary"
-                  type="checkbox"
-                  checked={copy}
-                  onChange={(e) => setCopy(e.target.checked)}
-                />
-                <span>
-                  {t("mirror.copy")}
-                  <small className="mt-1 block text-muted-foreground">{t("mirror.copyNote")}</small>
-                </span>
-              </label>
-              <Button size="touch" disabled={busy} className="raised-action w-full" onClick={save}>
-                <Check />
-                {t("checkin.save")}
-              </Button>
-            </>
-          )}
+                    <Button
+                      variant="outline"
+                      disabled={!time}
+                      onClick={() => {
+                        addReminder(point.tip, time);
+                        toast.success(t("mirror.reminded"));
+                      }}
+                    >
+                      <BellPlus />
+                      {t("mirror.remind")}
+                    </Button>
+                  </div>
+                </SoftCard>
+                <SoftCard className="mt-4">
+                  <h2 className="font-semibold">{t("checkin.checklist")}</h2>
+                  {plan.points.slice(0, 3).map((p) => (
+                    <label key={p.id} className="flex min-h-12 items-center gap-3 py-2 text-sm">
+                      <input
+                        type="checkbox"
+                        className="size-5 shrink-0 accent-primary"
+                        checked={done.includes(p.id)}
+                        onChange={(e) =>
+                          setDone(
+                            e.target.checked ? [...done, p.id] : done.filter((id) => id !== p.id),
+                          )
+                        }
+                      />
+                      {p.tip}
+                    </label>
+                  ))}
+                </SoftCard>
+                <label className="my-4 flex gap-3 text-sm">
+                  <input
+                    className="size-5 shrink-0 accent-primary"
+                    type="checkbox"
+                    checked={copy}
+                    onChange={(e) => setCopy(e.target.checked)}
+                  />
+                  <span>
+                    {t("mirror.copy")}
+                    <small className="mt-1 block text-muted-foreground">
+                      {t("mirror.copyNote")}
+                    </small>
+                  </span>
+                </label>
+                <Button
+                  size="touch"
+                  disabled={busy}
+                  className="raised-action w-full"
+                  onClick={save}
+                >
+                  <Check />
+                  {t("checkin.save")}
+                </Button>
+              </>
+            )}
+          </div>
           {!plan && (
             <Button
               variant="ghost"
