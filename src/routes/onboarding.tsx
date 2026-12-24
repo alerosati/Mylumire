@@ -35,6 +35,7 @@ function Onboarding() {
   const [intent, setIntent] = useState("");
   const [focus, setFocus] = useState<Focus[]>([]);
   const [skin, setSkin] = useState<SkinType[]>([]);
+  const [allergies, setAllergies] = useState("");
   const [tone, setTone] = useState<Tone | null>(null);
 
   useEffect(() => {
@@ -60,6 +61,7 @@ function Onboarding() {
       intent: fullIntent,
       focus,
       skinType: skin,
+      allergies: allergies.trim(),
       tone,
     });
     void navigate({ to: "/scanner", replace: true });
@@ -183,6 +185,21 @@ function Onboarding() {
         {step === 3 ? (
           <div className="space-y-6">
             <Preferences focus={focus} skin={skin} setFocus={setFocus} setSkin={setSkin} />
+            <div className="space-y-2">
+              <Label htmlFor="allergies">Alergias ou sensibilidades conhecidas (opcional)</Label>
+              <Textarea
+                id="allergies"
+                rows={3}
+                maxLength={500}
+                value={allergies}
+                onChange={(event) => setAllergies(event.target.value)}
+                placeholder="Ex.: fragrância, ácido salicílico, amendoim. Separe por vírgulas."
+              />
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                Usaremos isso como alerta quando esses termos aparecerem em um rótulo. Não é um
+                diagnóstico médico.
+              </p>
+            </div>
           </div>
         ) : null}
 

@@ -54,6 +54,13 @@ function Scanner() {
     ? findRoutineIngredientPairs(inci, inventory.map((item) => item.ingredients).join(" "))
     : [];
   const actives = identifyKnownActives(inci);
+  const allergyTerms = (data.prefs.allergies ?? "")
+    .split(/[,;\n]/)
+    .map((term) => term.trim())
+    .filter((term) => term.length >= 3);
+  const allergyMatches = allergyTerms.filter((term) =>
+    inci.toLocaleLowerCase().includes(term.toLocaleLowerCase()),
+  );
   const submit = () => {
     if (!name.trim() || !inci.trim()) return;
     const item = {
@@ -256,6 +263,13 @@ function Scanner() {
             Atenção à combinação na rotina: {routinePairs.map((p) => p.join(" + ")).join("; ")}. Ela
             pode aumentar a irritação quando usada no mesmo período. Revise as instruções dos
             produtos; isto não confirma incompatibilidade ou reação individual.
+          </div>
+        )}
+        {allergyMatches.length > 0 && (
+          <div className="rounded-2xl border border-red-300/70 bg-red-50 p-3 text-sm text-red-950">
+            <CircleAlert size={17} className="mr-2 inline" />
+            <strong>Alerta de sensibilidade informada:</strong> {allergyMatches.join(", ")}. Confira
+            a embalagem e evite usar o produto até conversar com um profissional de saúde.
           </div>
         )}
         {inci.trim() && pairs.length === 0 && routinePairs.length === 0 && actives.length === 0 && (

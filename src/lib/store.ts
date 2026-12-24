@@ -34,6 +34,7 @@ export type Prefs = {
   intent: string;
   focus: Focus[];
   skinType: SkinType[];
+  allergies: string;
   tone: Tone | null;
   voice: boolean;
 };
@@ -72,6 +73,7 @@ export const defaultPrefs: Prefs = {
   intent: "",
   focus: [],
   skinType: [],
+  allergies: "",
   tone: null,
   voice: true,
 };

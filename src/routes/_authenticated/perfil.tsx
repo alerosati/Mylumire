@@ -103,6 +103,20 @@ function Perfil() {
           fizerem sentido.
         </p>
         <div className="space-y-2">
+          <Label htmlFor="p-allergies">Alergias ou sensibilidades conhecidas</Label>
+          <Textarea
+            id="p-allergies"
+            rows={3}
+            maxLength={500}
+            value={prefs.allergies ?? ""}
+            onChange={(event) => updatePrefs({ allergies: event.target.value })}
+            placeholder="Ex.: fragrância, ácido salicílico. Separe por vírgulas."
+          />
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            O scanner usa este campo para criar alertas. Ele não substitui avaliação médica.
+          </p>
+        </div>
+        <div className="space-y-2">
           <Label htmlFor="p-tone">{t("profile.tone")}</Label>
           <Select
             value={prefs.tone ?? ""}
