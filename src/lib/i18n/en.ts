@@ -71,7 +71,7 @@ export const en: Partial<Record<MessageKey, string>> = {
   "mirror.event": "Party or event",
   "mirror.natural": "Natural",
   "mirror.rest": "Rest",
-  "mirror.guide": "Explore my mirror",
+  "mirror.guide": "Create guidance for this photo",
   "mirror.private":
     "Points are placed on this device. General tips only. No AI analysis or credits used.",
   "mirror.copy": "Keep a copy in this browser only for later comparison.",
@@ -207,7 +207,7 @@ export const en: Partial<Record<MessageKey, string>> = {
   "skin.normal": "Normal",
   "skin.sensivel": "Sensitive",
   "skin.nao_sei": "Not sure",
-  "mirror.title": "Mirror",
+  "mirror.title": "Facial check-in",
   "mirror.consentTitle": "Before the camera opens",
   "mirror.consentCta": "Allow and open the camera",
   "mirror.example": "See an example without the camera",
@@ -237,7 +237,7 @@ export const en: Partial<Record<MessageKey, string>> = {
     "We could not find a camera on this device, or another app is using it.",
   "mirror.modelTitle": "The mirror could not get ready",
   "mirror.modelText": "The framing check did not load. Check your connection and try again.",
-  "mirror.previewTitle": "Your preview",
+  "mirror.previewTitle": "Review your photo",
   "mirror.previewText":
     "Personalized analysis is not connected yet, so nothing is read from your photo. It exists only on this screen and is discarded when you leave.",
   "mirror.previewAlt": "Local preview of your selfie",

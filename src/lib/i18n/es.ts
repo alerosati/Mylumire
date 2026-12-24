@@ -71,7 +71,7 @@ const base: Partial<Record<MessageKey, string>> = {
   "mirror.event": "Fiesta o evento",
   "mirror.natural": "Natural",
   "mirror.rest": "Descanso",
-  "mirror.guide": "Explorar mi espejo",
+  "mirror.guide": "Crear orientación para esta foto",
   "mirror.private":
     "Los puntos se ubican en el dispositivo. Consejos generales sin análisis de IA ni uso de créditos.",
   "mirror.copy": "Guardar una copia solo en este navegador para comparar después.",
@@ -209,7 +209,7 @@ const base: Partial<Record<MessageKey, string>> = {
   "skin.normal": "Normal",
   "skin.sensivel": "Sensible",
   "skin.nao_sei": "No lo sé",
-  "mirror.title": "Espejo",
+  "mirror.title": "Check-in facial",
   "mirror.consentTitle": "Antes de abrir la cámara",
   "mirror.consentCta": "Autorizar y abrir la cámara",
   "mirror.example": "Ver un ejemplo sin cámara",
@@ -241,7 +241,7 @@ const base: Partial<Record<MessageKey, string>> = {
   "mirror.modelTitle": "No se pudo preparar el espejo",
   "mirror.modelText":
     "La lectura del encuadre no se cargó. Revisa la conexión e inténtalo de nuevo.",
-  "mirror.previewTitle": "Tu vista previa",
+  "mirror.previewTitle": "Revisa tu foto",
   "mirror.previewText":
     "El análisis personalizado aún no está conectado, así que no se hace ninguna lectura de tu foto. Solo existe en esta pantalla y se descarta al salir.",
   "mirror.previewAlt": "Vista previa local de tu selfie",
