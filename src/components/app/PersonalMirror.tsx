@@ -153,7 +153,7 @@ export function PersonalMirror({
     if (!live.current) return;
     if (copied) toast.success(t("checkin.saved"));
     else toast.warning(t("mirror.noCopy"));
-    void navigate({ to: "/dashboard", replace: true });
+    void navigate({ to: "/evolucao", replace: true });
   };
   return (
     <>
@@ -192,14 +192,20 @@ export function PersonalMirror({
       {!studio.enabled && (
         <>
           {true && (
+            <>
+            <label className="mb-2 flex items-start gap-2 px-2 text-xs text-muted-foreground">
+              <input type="checkbox" className="mt-0.5 size-4 accent-primary" checked={copy} onChange={(e) => setCopy(e.target.checked)} />
+              <span>Manter uma cópia desta foto neste aparelho para comparar depois.</span>
+            </label>
             <div className="relative z-30 -mt-2 flex gap-2 rounded-full bg-card/95 p-1.5 shadow-soft">
               <Button variant="outline" size="touch" disabled={busy} onClick={retake}>
                 {t("mirror.retake")}
               </Button>
               <Button size="touch" className="flex-1" disabled={busy} onClick={save}>
-                {t("checkin.save")}
+                    Salvar check-in
               </Button>
             </div>
+            </>
           )}
           <div className="hidden">
             {details.popup}
@@ -279,23 +285,11 @@ export function PersonalMirror({
                   onClick={save}
                 >
                   <Check />
-                  {t("checkin.save")}
+                  Salvar check-in
                 </Button>
               </>
             )}
           </div>
-          {!plan && (
-            <Button
-              variant="ghost"
-              size="touch"
-              disabled={busy}
-              className="mt-3 w-full"
-              onClick={retake}
-            >
-              <RotateCcw />
-              {t("mirror.retake")}
-            </Button>
-          )}
         </>
       )}{" "}
     </>
