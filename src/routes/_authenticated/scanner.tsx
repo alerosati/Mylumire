@@ -129,18 +129,18 @@ function Scanner() {
   };
   return (
     <Screen className="space-y-5">
-      <header className="pt-4">
-        <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[.15em] text-primary">
+      <header className="rounded-[2rem] border border-primary/10 bg-gradient-to-br from-[#e5f0eb] via-[#fcfbf8] to-[#f8e8d9] p-6 shadow-soft">
+        <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[.15em] text-primary">
           <Sparkles size={15} /> Seu copiloto de skincare
         </p>
-        <h1 className="mt-2 max-w-md font-display text-3xl font-semibold">
+        <h1 className="mt-2 max-w-md font-display text-3xl font-bold tracking-tight text-foreground">
           Escolha melhor para a sua pele
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+        <p className="mt-2 text-sm font-medium leading-relaxed text-foreground/75">
           Fotografe o verso da embalagem. Nós traduzimos a lista de ingredientes para uma decisão
           mais clara sobre sua rotina.
         </p>
-        <p className="mt-3 rounded-2xl bg-secondary p-3 text-xs leading-relaxed text-muted-foreground">
+        <p className="mt-4 rounded-2xl bg-white/70 p-3 text-xs font-medium leading-relaxed text-foreground/75">
           Você pode fazer o primeiro escaneamento gratuitamente. Qualquer recurso pago será
           apresentado antes da cobrança, sem surpresa.
         </p>

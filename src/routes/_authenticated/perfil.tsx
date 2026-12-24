@@ -67,6 +67,10 @@ function Perfil() {
       </p>
       <SoftCard className="mt-5 space-y-4">
         <h2 className="text-lg font-semibold">{t("profile.preferences")}</h2>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          Estas informações personalizam as explicações do scanner, os check-ins e a forma como o
+          Mylumire conversa com você. Você pode mudar tudo depois.
+        </p>
         <div className="space-y-2">
           <Label htmlFor="p-name">{t("auth.name")}</Label>
           <Input
@@ -94,6 +98,10 @@ function Perfil() {
           setFocus={(focus) => updatePrefs({ focus })}
           setSkin={(skinType) => updatePrefs({ skinType })}
         />
+        <p className="-mt-2 text-xs leading-relaxed text-muted-foreground">
+          As áreas selecionadas ajudam o app a priorizar o que observar. Escolha todas as que
+          fizerem sentido.
+        </p>
         <div className="space-y-2">
           <Label htmlFor="p-tone">{t("profile.tone")}</Label>
           <Select
