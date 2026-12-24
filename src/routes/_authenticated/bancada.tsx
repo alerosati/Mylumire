@@ -1,6 +1,6 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { CalendarClock, CirclePlus, Droplets, Moon, Sun, Trash2 } from "lucide-react";
+import { CirclePlus, Droplets, Moon, Sun, Trash2 } from "lucide-react";
 import { Screen, SoftCard } from "@/components/app/Screen";
 import { useApp } from "@/hooks/use-app";
 import {
@@ -270,12 +270,6 @@ function Bancada() {
           </section>
         );
       })}
-      <Link
-        to="/guia"
-        className="flex items-center justify-center gap-2 rounded-2xl bg-secondary p-4 text-sm font-semibold"
-      >
-        <CalendarClock size={18} /> Protocolos express de 5 minutos
-      </Link>
     </Screen>
   );
 }
