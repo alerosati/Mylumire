@@ -218,7 +218,9 @@ function MirrorCamera() {
   );
 
   const capture = async (file?: File) => {
-    if (processing || (!file && (!stable || !quality?.ok))) return;
+    // A captura não deve ficar travada por uma pequena variação de luz ou nitidez.
+    // A validação final continua no processamento da foto.
+    if (processing || (!file && (phase !== "live" || !quality?.checks.face))) return;
     const token = ++generation.current;
     setProcessing(true);
     let bitmap: ImageBitmap | undefined;
@@ -372,7 +374,7 @@ function MirrorCamera() {
             className="raised-action relative z-10 mx-auto -mt-7 flex size-[3.6rem] border-4 border-card [&_svg]:size-6"
             aria-label={t("mirror.capture")}
             title={t("mirror.capture")}
-            disabled={processing || phase !== "live" || !stable || !quality?.ok}
+            disabled={processing || phase !== "live" || !quality?.checks.face}
             onClick={() => void capture()}
           >
             <Camera aria-hidden />

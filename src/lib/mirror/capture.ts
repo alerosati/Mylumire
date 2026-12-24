@@ -92,7 +92,10 @@ export async function prepareShot(source: HTMLVideoElement | ImageBitmap): Promi
     ...measurePixels(region.data, region.width, region.height),
     live: video,
   });
-  if (!quality.ok) throw Error(quality.issues[0]);
+  const blockingIssues = quality.issues.filter(
+    (issue) => !["too_dark", "too_bright", "blurry"].includes(issue),
+  );
+  if (blockingIssues.length) throw Error(blockingIssues[0]);
   for (const q of [0.92, 0.86, 0.8, 0.72]) {
     const blob = await new Promise<Blob | null>((resolve) =>
       canvas.toBlob(resolve, "image/jpeg", q),
