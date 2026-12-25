@@ -124,6 +124,19 @@ function Perfil() {
             }
           />
         </div>
+        <Button
+          type="button"
+          size="touch"
+          className="mt-2 w-full"
+          disabled={syncStatus === "saving"}
+          onClick={() => {
+            // Preferences are persisted by updatePrefs; this button makes the action explicit.
+            updatePrefs({});
+            toast.success("Informações salvas");
+          }}
+        >
+          {syncStatus === "saving" ? "Salvando…" : "Salvar informações"}
+        </Button>
       </SoftCard>
 
       <div className="mt-6 space-y-2">
